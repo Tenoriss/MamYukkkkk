@@ -186,6 +186,29 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   ProfileTile(
+                    icon: Icons.nightlight_round,
+                    title: 'Mode Begadang (21.00 – 04.00)',
+                    subtitle:
+                        'Otomatis mode gelap saat malam · ketuk untuk buka warung malam',
+                    onTap: () => AppNavigation.openBegadangMode(context),
+                    trailing: ClayToggle(
+                      value: profile.begadangMode,
+                      semanticLabel: 'Mode Begadang',
+                      onChanged: (bool value) async {
+                        await profile.setBegadangMode(value);
+                        if (!context.mounted) return;
+                        showAppSnackBar(
+                          context,
+                          value
+                              ? 'Mode Begadang (tampilan gelap) diaktifkan.'
+                              : 'Mode Begadang dinonaktifkan.',
+                          type: AppSnackType.info,
+                        );
+                      },
+                    ),
+                  ),
+                  const Divider(color: AppColors.hairline, height: 1),
+                  ProfileTile(
                     icon: Icons.notifications_active_rounded,
                     title: 'Pengingat kuliner',
                     subtitle: 'Preferensi disimpan lokal (notifikasi Fase 2)',

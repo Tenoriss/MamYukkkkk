@@ -7,6 +7,7 @@ import 'package:mamyukk/core/utils/navigation.dart';
 import 'package:mamyukk/models/food_category.dart';
 import 'package:mamyukk/providers/location_provider.dart';
 import 'package:mamyukk/providers/warung_provider.dart';
+import 'package:mamyukk/screens/home/widgets/begadang_banner.dart';
 import 'package:mamyukk/screens/home/widgets/home_header.dart';
 import 'package:mamyukk/screens/home/widgets/home_sections.dart';
 import 'package:mamyukk/screens/home/widgets/tanggal_tua_banner.dart';
@@ -133,6 +134,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 _Padded(
                   child: TanggalTuaBanner(
                     onTap: () => AppNavigation.openBudgetMode(context),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                _Padded(
+                  child: BegadangBanner(
+                    onTap: () => AppNavigation.openBegadangMode(context),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xl),

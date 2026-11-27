@@ -4,6 +4,7 @@ import 'package:mamyukk/models/warung.dart';
 import 'package:mamyukk/screens/add_warung/add_warung_screen.dart';
 import 'package:mamyukk/screens/auth/login_screen.dart';
 import 'package:mamyukk/screens/auth/signup_screen.dart';
+import 'package:mamyukk/screens/begadang/begadang_screen.dart';
 import 'package:mamyukk/screens/budget/budget_screen.dart';
 import 'package:mamyukk/screens/detail/restaurant_detail_screen.dart';
 import 'package:mamyukk/screens/landing/landing_screen.dart';
@@ -26,6 +27,7 @@ abstract final class AppRoutes {
   static const String shell = '/home';
   static const String detail = '/detail';
   static const String budget = '/budget';
+  static const String begadang = '/begadang';
   static const String addWarung = '/add-warung';
   static const String about = '/about';
 
@@ -77,6 +79,11 @@ abstract final class AppRoutes {
         return ClayPageRoute<void>(
           settings: settings,
           builder: (_) => const BudgetScreen(),
+        );
+      case AppRoutes.begadang:
+        return ClayPageRoute<void>(
+          settings: settings,
+          builder: (_) => const BegadangScreen(),
         );
       case AppRoutes.addWarung:
         return ClayPageRoute<void>(

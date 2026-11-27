@@ -48,23 +48,29 @@ class _MamyukkAppState extends State<MamyukkApp> {
         ),
         ChangeNotifierProvider<ShellProvider>(create: (_) => ShellProvider()),
       ],
-      child: MaterialApp(
-        title: AppConstants.appName,
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        initialRoute: AppRoutes.splash,
-        onGenerateRoute: AppRoutes.onGenerateRoute,
-        builder: (BuildContext context, Widget? child) {
-          // Batasi skala teks agar layout clay tetap rapi di semua perangkat.
-          final MediaQueryData media = MediaQuery.of(context);
-          return MediaQuery(
-            data: media.copyWith(
-              textScaler: media.textScaler.clamp(
-                minScaleFactor: 0.9,
-                maxScaleFactor: 1.25,
-              ),
-            ),
-            child: child ?? const SizedBox.shrink(),
+      child: Consumer<ProfileProvider>(
+        builder: (BuildContext context, ProfileProvider profile, _) {
+          return MaterialApp(
+            title: AppConstants.appName,
+            debugShowCheckedModeBanner: false,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
+            themeMode: profile.begadangMode ? ThemeMode.dark : ThemeMode.light,
+            initialRoute: AppRoutes.splash,
+            onGenerateRoute: AppRoutes.onGenerateRoute,
+            builder: (BuildContext context, Widget? child) {
+              // Batasi skala teks agar layout clay tetap rapi di semua perangkat.
+              final MediaQueryData media = MediaQuery.of(context);
+              return MediaQuery(
+                data: media.copyWith(
+                  textScaler: media.textScaler.clamp(
+                    minScaleFactor: 0.9,
+                    maxScaleFactor: 1.25,
+                  ),
+                ),
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           );
         },
       ),

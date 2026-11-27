@@ -70,4 +70,29 @@ void main() {
   test('hoursLabel memakai titik', () {
     expect(TimeUtils.hoursLabel('09:00', '21:00'), '09.00 – 21.00');
   });
+
+  group('TimeUtils.isBegadangHour & isOpenForBegadang', () {
+    test('jam begadang 21:00 sampai sebelum 04:00 pagi', () {
+      expect(TimeUtils.isBegadangHour(DateTime(2026, 11, 27, 21, 0)), isTrue);
+      expect(TimeUtils.isBegadangHour(DateTime(2026, 11, 27, 23, 30)), isTrue);
+      expect(TimeUtils.isBegadangHour(DateTime(2026, 11, 27, 2, 15)), isTrue);
+      expect(TimeUtils.isBegadangHour(DateTime(2026, 11, 27, 4, 0)), isFalse);
+      expect(TimeUtils.isBegadangHour(DateTime(2026, 11, 27, 20, 59)), isFalse);
+    });
+
+    test('mendeteksi warung yang buka pada rentang 21:00–04:00', () {
+      expect(
+        TimeUtils.isOpenForBegadang(open: '17:00', close: '02:00'),
+        isTrue,
+      );
+      expect(
+        TimeUtils.isOpenForBegadang(open: '10:00', close: '23:00'),
+        isTrue,
+      );
+      expect(
+        TimeUtils.isOpenForBegadang(open: '06:00', close: '13:00'),
+        isFalse,
+      );
+    });
+  });
 }

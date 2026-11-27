@@ -115,9 +115,10 @@ void main() {
 
     expect(find.text('MODE TANGGAL TUA'), findsOneWidget);
     expect(find.text('Cek sekarang'), findsOneWidget);
+    expect(find.text('MODE BEGADANG · 21.00–04.00'), findsOneWidget);
 
     // Scroll ke bawah untuk memastikan rail rekomendasi ikut ter-render.
-    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -800));
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Rekomendasi buat kamu'), findsOneWidget);
   });

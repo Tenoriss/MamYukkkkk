@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/ui.dart';
+import 'package:mamyukk/core/utils/time_utils.dart';
 import 'package:mamyukk/models/user_profile.dart';
 import 'package:mamyukk/services/storage_service.dart';
 
@@ -14,6 +15,7 @@ class ProfileProvider extends ChangeNotifier {
   String _name = AppDefaults.guestName;
   bool _autoLocation = true;
   bool _reminder = false;
+  bool? _begadangOverride;
   bool _isLoaded = false;
 
   String get name => _name;
@@ -21,12 +23,20 @@ class ProfileProvider extends ChangeNotifier {
   bool get reminder => _reminder;
   bool get isLoaded => _isLoaded;
 
+  /// Apakah waktu saat ini berada di rentang jam begadang (21:00 – 04:00 pagi).
+  bool get isBegadangTime => TimeUtils.isBegadangHour(DateTime.now());
+
+  /// Status Mode Begadang (mode gelap claymorphism).
+  /// Otomatis aktif pada jam 21:00 – 04:00 pagi kecuali diubah manual.
+  bool get begadangMode => _begadangOverride ?? isBegadangTime;
+
   UserProfile get profile => UserProfile(name: _name);
 
   Future<void> load() async {
     _name = await _storage.userName() ?? AppDefaults.guestName;
     _autoLocation = await _storage.autoLocation();
     _reminder = await _storage.restaurantReminder();
+    _begadangOverride = await _storage.begadangMode();
     _isLoaded = true;
     notifyListeners();
   }
@@ -53,6 +63,13 @@ class ProfileProvider extends ChangeNotifier {
     await _storage.setRestaurantReminder(value);
   }
 
+  Future<void> setBegadangMode(bool value) async {
+    if (_begadangOverride == value) return;
+    _begadangOverride = value;
+    notifyListeners();
+    await _storage.setBegadangMode(value);
+  }
+
   /// Menandai onboarding belum selesai (untuk demo ulang alur).
   Future<void> resetOnboarding() => _storage.setOnboardingCompleted(false);
 
@@ -62,6 +79,7 @@ class ProfileProvider extends ChangeNotifier {
     _name = AppDefaults.guestName;
     _autoLocation = true;
     _reminder = false;
+    _begadangOverride = null;
     notifyListeners();
   }
 }

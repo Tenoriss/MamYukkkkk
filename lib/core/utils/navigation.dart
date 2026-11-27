@@ -12,6 +12,10 @@ abstract final class AppNavigation {
     return Navigator.of(context).pushNamed(AppRoutes.budget);
   }
 
+  static Future<dynamic> openBegadangMode(BuildContext context) {
+    return Navigator.of(context).pushNamed(AppRoutes.begadang);
+  }
+
   static Future<dynamic> openAddWarung(BuildContext context) {
     return Navigator.of(context).pushNamed(AppRoutes.addWarung);
   }
