@@ -94,9 +94,14 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDark ? AppColors.nightBackground : AppColors.background,
       body: ScreenBackground(
-        gradientColors: const <Color>[Color(0xFFFFE4D2), AppColors.background],
+        gradientColors: isDark
+            ? AppColors.nightGradient
+            : const <Color>[Color(0xFFFFE4D2), AppColors.background],
         child: SafeArea(
           child: Column(
             children: <Widget>[
@@ -106,6 +111,7 @@ class _SplashScreenState extends State<SplashScreen>
                 introOpacity: _logoOpacity,
                 introTilt: _logoTiltIntro,
                 floatAnimation: _floatController,
+                isDark: isDark,
               ),
               const SizedBox(height: AppSpacing.md),
               FadeTransition(
@@ -125,6 +131,9 @@ class _SplashScreenState extends State<SplashScreen>
                               style: AppTextStyles.display.copyWith(
                                 fontSize: 42,
                                 letterSpacing: -1.4,
+                                color: isDark
+                                    ? AppColors.nightText
+                                    : AppColors.brown,
                               ),
                             ),
                             TextSpan(
@@ -142,9 +151,42 @@ class _SplashScreenState extends State<SplashScreen>
                       Text(
                         AppConstants.tagline,
                         style: AppTextStyles.subtitle.copyWith(
-                          color: AppColors.brownSoft,
+                          color: isDark
+                              ? AppColors.nightSubtext
+                              : AppColors.brownSoft,
                         ),
                       ),
+                      if (isDark) ...<Widget>[
+                        const SizedBox(height: AppSpacing.md),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: Clay.decoration(
+                            color: AppColors.nightElevated,
+                            radius: AppRadius.pill,
+                            depth: ClayDepth.soft,
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: <Widget>[
+                              const Icon(
+                                Icons.nightlight_round,
+                                size: 13,
+                                color: AppColors.butter,
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Mode Begadang · 21.00–04.00',
+                                style: AppTextStyles.micro.copyWith(
+                                  color: AppColors.butter,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -154,7 +196,9 @@ class _SplashScreenState extends State<SplashScreen>
               const SizedBox(height: AppSpacing.md),
               Text(
                 '${AppConstants.phaseLabel} · v${AppConstants.appVersion}',
-                style: AppTextStyles.micro.copyWith(color: AppColors.muted),
+                style: AppTextStyles.micro.copyWith(
+                  color: isDark ? AppColors.nightSubtext : AppColors.muted,
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
             ],
@@ -171,12 +215,14 @@ class _AnimatedSplashLogo extends StatelessWidget {
     required this.introOpacity,
     required this.introTilt,
     required this.floatAnimation,
+    this.isDark = false,
   });
 
   final Animation<double> introScale;
   final Animation<double> introOpacity;
   final Animation<double> introTilt;
   final Animation<double> floatAnimation;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +258,9 @@ class _AnimatedSplashLogo extends StatelessWidget {
                       width: 188,
                       height: 188,
                       decoration: Clay.decoration(
-                        color: AppColors.peachSoft,
+                        color: isDark
+                            ? AppColors.nightCard
+                            : AppColors.peachSoft,
                         radius: AppRadius.pill,
                         depth: ClayDepth.soft,
                       ),
