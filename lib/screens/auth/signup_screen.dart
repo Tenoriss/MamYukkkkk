@@ -193,9 +193,10 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       const SizedBox(height: AppSpacing.md),
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.md),
-                        decoration: BoxDecoration(
+                        decoration: Clay.decoration(
                           color: AppColors.dangerSoft,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          radius: AppRadius.md,
+                          depth: ClayDepth.soft,
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -260,7 +261,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     ClayCard(
                       radius: AppRadius.md,
-                      depth: ClayDepth.flat,
+                      depth: ClayDepth.soft,
                       color: AppColors.butterSoft,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Row(

@@ -236,7 +236,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     ClayCard(
                       radius: AppRadius.md,
                       color: AppColors.peachSoft,
-                      depth: ClayDepth.flat,
+                      depth: ClayDepth.soft,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Row(
                         children: <Widget>[
@@ -360,9 +360,10 @@ class _OrderSavedDialog extends StatelessWidget {
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
+              decoration: Clay.decoration(
                 color: AppColors.mintSoft,
-                shape: BoxShape.circle,
+                radius: 28,
+                depth: ClayDepth.soft,
               ),
               child: const Icon(
                 Icons.check_rounded,

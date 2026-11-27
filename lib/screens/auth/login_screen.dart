@@ -213,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: AppSpacing.sm),
                     ClayCard(
                       radius: AppRadius.md,
-                      depth: ClayDepth.flat,
+                      depth: ClayDepth.soft,
                       color: AppColors.butterSoft,
                       padding: const EdgeInsets.all(AppSpacing.md),
                       child: Row(
@@ -259,9 +259,10 @@ class _AuthErrorBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      decoration: Clay.decoration(
         color: AppColors.dangerSoft,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        radius: AppRadius.md,
+        depth: ClayDepth.soft,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

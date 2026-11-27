@@ -3,6 +3,7 @@ import 'package:mamyukk/core/config/app_routes.dart';
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/providers/auth_provider.dart';
 import 'package:mamyukk/screens/auth/auth_flow.dart';
@@ -215,9 +216,10 @@ class _BenefitRow extends StatelessWidget {
             Container(
               width: 38,
               height: 38,
-              decoration: BoxDecoration(
+              decoration: Clay.decoration(
                 color: tint,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+                radius: AppRadius.sm,
+                depth: ClayDepth.soft,
               ),
               child: Icon(icon, size: 19, color: iconColor),
             ),

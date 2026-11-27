@@ -1,5 +1,6 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 
 /// Switch kustom bergaya clay (menghindari perbedaan API Switch antar versi).
@@ -28,16 +29,9 @@ class ClayToggle extends StatelessWidget {
           width: 52,
           height: 30,
           padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
+          decoration: Clay.inset(
             color: value ? AppColors.primary : const Color(0xFFE7DACD),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: const <BoxShadow>[
-              BoxShadow(
-                color: AppColors.innerShadow,
-                offset: Offset(0, 1),
-                blurRadius: 3,
-              ),
-            ],
+            radius: AppRadius.pill,
           ),
           child: AnimatedAlign(
             duration: AppDurations.fast,
@@ -46,16 +40,10 @@ class ClayToggle extends StatelessWidget {
             child: Container(
               width: 24,
               height: 24,
-              decoration: const BoxDecoration(
+              decoration: Clay.decoration(
                 color: AppColors.white,
-                shape: BoxShape.circle,
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: AppColors.clayShadowSoft,
-                    offset: Offset(0, 2),
-                    blurRadius: 4,
-                  ),
-                ],
+                radius: 12,
+                depth: ClayDepth.soft,
               ),
             ),
           ),

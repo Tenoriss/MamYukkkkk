@@ -1,5 +1,7 @@
+import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/formatters.dart';
 
@@ -49,9 +51,10 @@ class DistanceChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
+      decoration: Clay.decoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        radius: AppRadius.pill,
+        depth: ClayDepth.soft,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -83,9 +86,10 @@ class OpenStatusBadge extends StatelessWidget {
         : const Color(0xFFFFEFEA);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-      decoration: BoxDecoration(
+      decoration: Clay.decoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        radius: AppRadius.pill,
+        depth: ClayDepth.soft,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -168,9 +172,10 @@ class NoteBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
+      decoration: Clay.decoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        radius: AppRadius.pill,
+        depth: ClayDepth.soft,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

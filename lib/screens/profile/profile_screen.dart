@@ -2,6 +2,7 @@ import 'package:mamyukk/core/config/app_routes.dart';
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/app_snackbar.dart';
 import 'package:mamyukk/core/utils/formatters.dart';
@@ -369,13 +370,15 @@ class _AccountCard extends StatelessWidget {
                 Container(
                   width: 56,
                   height: 56,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
+                  decoration: Clay.decoration(
+                    color: AppColors.primary,
+                    radius: 28,
+                    depth: ClayDepth.raised,
+                    gradient: const LinearGradient(
                       colors: AppColors.sunsetGradient,
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    shape: BoxShape.circle,
                   ),
                   child: Center(
                     child: Text(
@@ -391,9 +394,10 @@ class _AccountCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
+                  decoration: Clay.decoration(
                     color: AppColors.peachSoft,
-                    shape: BoxShape.circle,
+                    radius: 22,
+                    depth: ClayDepth.soft,
                   ),
                   child: const Center(
                     child: Icon(
@@ -508,9 +512,10 @@ class _OrderTile extends StatelessWidget {
           Container(
             width: 38,
             height: 38,
-            decoration: BoxDecoration(
+            decoration: Clay.decoration(
               color: AppColors.peachSoft,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              radius: AppRadius.sm,
+              depth: ClayDepth.soft,
             ),
             child: const Icon(
               Icons.receipt_long_rounded,
@@ -620,20 +625,19 @@ class _EditNameDialogState extends State<_EditNameDialog> {
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       title: Text('Ubah nama', style: AppTextStyles.h3),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        textCapitalization: TextCapitalization.words,
-        cursorColor: AppColors.primary,
-        style: AppTextStyles.bodyMedium,
-        decoration: InputDecoration(
-          hintText: 'Nama kamu',
-          hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
-          filled: true,
-          fillColor: AppColors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            borderSide: BorderSide.none,
+      content: Container(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        decoration: Clay.inset(radius: AppRadius.md),
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          cursorColor: AppColors.primary,
+          style: AppTextStyles.bodyMedium,
+          decoration: InputDecoration(
+            hintText: 'Nama kamu',
+            hintStyle: AppTextStyles.body.copyWith(color: AppColors.muted),
+            border: InputBorder.none,
           ),
         ),
       ),

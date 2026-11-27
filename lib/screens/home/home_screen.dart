@@ -1,6 +1,7 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/navigation.dart';
 import 'package:mamyukk/models/food_category.dart';
@@ -251,9 +252,10 @@ class _QuickAction extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: Clay.decoration(
                   color: tint,
-                  borderRadius: BorderRadius.circular(AppRadius.xs + 2),
+                  radius: AppRadius.xs + 2,
+                  depth: ClayDepth.soft,
                 ),
                 child: Icon(icon, size: 18, color: AppColors.brown),
               ),

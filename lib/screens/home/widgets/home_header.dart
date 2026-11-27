@@ -1,6 +1,7 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/formatters.dart';
 import 'package:mamyukk/models/user_profile.dart';
@@ -86,9 +87,10 @@ class HomeHeader extends StatelessWidget {
                 Container(
                   width: 34,
                   height: 34,
-                  decoration: BoxDecoration(
+                  decoration: Clay.decoration(
                     color: AppColors.peachSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                    radius: AppRadius.xs,
+                    depth: ClayDepth.soft,
                   ),
                   child: const Icon(
                     Icons.place_rounded,
@@ -177,21 +179,15 @@ class _AvatarButton extends StatelessWidget {
         child: Container(
           width: 46,
           height: 46,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
+          decoration: Clay.decoration(
+            color: AppColors.primary,
+            radius: 23,
+            depth: ClayDepth.raised,
+            gradient: const LinearGradient(
               colors: AppColors.sunsetGradient,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            shape: BoxShape.circle,
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: AppColors.clayShadow,
-                offset: Offset(0, 6),
-                blurRadius: 12,
-                spreadRadius: -3,
-              ),
-            ],
           ),
           child: Center(
             child: Text(
