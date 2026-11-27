@@ -29,13 +29,20 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _editName(BuildContext context) async {
+    final AuthProvider auth = context.read<AuthProvider>();
     final ProfileProvider profile = context.read<ProfileProvider>();
+    final String initialName = auth.isSignedIn
+        ? auth.displayName
+        : profile.name;
     final String? result = await showDialog<String>(
       context: context,
       builder: (BuildContext dialogContext) =>
-          _EditNameDialog(initialName: profile.name),
+          _EditNameDialog(initialName: initialName),
     );
     if (result == null || result.isEmpty) return;
+    if (auth.isSignedIn) {
+      await auth.updateName(result);
+    }
     await profile.setName(result);
     if (!context.mounted) return;
     showAppSnackBar(context, 'Nama diperbarui.', type: AppSnackType.success);
@@ -67,7 +74,11 @@ class ProfileScreen extends StatelessWidget {
               style: AppTextStyles.caption,
             ),
             const SizedBox(height: AppSpacing.lg),
-            _AccountCard(auth: auth),
+            _AccountCard(
+              auth: auth,
+              roleLabel: '${user.roleLabel} · ${AppDefaults.areaLabel}',
+              onEditName: () => _editName(context),
+            ),
             if (auth.isSignedIn) ...<Widget>[
               const SizedBox(height: AppSpacing.xl),
               _SectionLabel(
@@ -101,56 +112,6 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: AppSpacing.lg),
-            ClayCard(
-              radius: AppRadius.lg,
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: 56,
-                    height: 56,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: AppColors.sunsetGradient,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: Text(
-                        Formatters.initials(user.name),
-                        style: AppTextStyles.h3.copyWith(
-                          color: AppColors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(user.name, style: AppTextStyles.h3),
-                        Text(
-                          '${user.roleLabel} · ${AppDefaults.areaLabel}',
-                          style: AppTextStyles.caption,
-                        ),
-                      ],
-                    ),
-                  ),
-                  ClayButton(
-                    label: 'Ubah',
-                    icon: Icons.edit_rounded,
-                    size: ClayButtonSize.small,
-                    variant: ClayButtonVariant.secondary,
-                    expand: false,
-                    onPressed: () => _editName(context),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: AppSpacing.xl),
             _SectionLabel(title: 'Lokasi', icon: Icons.my_location_rounded),
             ClayCard(
@@ -315,6 +276,7 @@ class ProfileScreen extends StatelessWidget {
                       );
                       if (!ok || !context.mounted) return;
                       await favorites.clear();
+                      await orders.clear();
                       await profile.resetAllLocalData();
                       if (!context.mounted) return;
                       showAppSnackBar(
@@ -347,11 +309,17 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// Kartu akun: status masuk/tamu + tombol masuk, daftar, atau keluar.
+/// Kartu akun: status masuk/tamu + tombol masuk, daftar, ubah nama, atau keluar.
 class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.auth});
+  const _AccountCard({
+    required this.auth,
+    required this.roleLabel,
+    required this.onEditName,
+  });
 
   final AuthProvider auth;
+  final String roleLabel;
+  final VoidCallback onEditName;
 
   Future<void> _openAuth(BuildContext context, {required bool signUp}) async {
     final bool? done = await Navigator.of(
@@ -397,31 +365,55 @@ class _AccountCard extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: signedIn ? AppColors.mintSoft : AppColors.peachSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    signedIn
-                        ? Icons.person_rounded
-                        : Icons.person_outline_rounded,
-                    size: 22,
-                    color: signedIn
-                        ? AppColors.mintDeep
-                        : AppColors.primaryDark,
+              if (signedIn)
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: AppColors.sunsetGradient,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      auth.account?.initials ?? Formatters.initials(name),
+                      style: AppTextStyles.h3.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: const BoxDecoration(
+                    color: AppColors.peachSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.person_outline_rounded,
+                      size: 22,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(name, style: AppTextStyles.bodyStrong),
+                    Text(
+                      name,
+                      style: signedIn
+                          ? AppTextStyles.h3
+                          : AppTextStyles.bodyStrong,
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
@@ -429,9 +421,24 @@ class _AccountCard extends StatelessWidget {
                         color: AppColors.brownSoft,
                       ),
                     ),
+                    if (signedIn) ...<Widget>[
+                      const SizedBox(height: 2),
+                      Text(roleLabel, style: AppTextStyles.caption),
+                    ],
                   ],
                 ),
               ),
+              if (signedIn) ...<Widget>[
+                const SizedBox(width: AppSpacing.sm),
+                ClayButton(
+                  label: 'Ubah',
+                  icon: Icons.edit_rounded,
+                  size: ClayButtonSize.small,
+                  variant: ClayButtonVariant.secondary,
+                  expand: false,
+                  onPressed: onEditName,
+                ),
+              ],
             ],
           ),
           const SizedBox(height: AppSpacing.md),

@@ -4,6 +4,7 @@ import 'package:mamyukk/core/theme/app_text_styles.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/formatters.dart';
 import 'package:mamyukk/models/user_profile.dart';
+import 'package:mamyukk/providers/auth_provider.dart';
 import 'package:mamyukk/providers/location_provider.dart';
 import 'package:mamyukk/providers/profile_provider.dart';
 import 'package:mamyukk/screens/location/widgets/location_options_sheet.dart';
@@ -27,8 +28,12 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final AuthProvider auth = context.watch<AuthProvider>();
     final UserProfile profile = context.watch<ProfileProvider>().profile;
     final LocationProvider location = context.watch<LocationProvider>();
+    final String displayName = auth.isSignedIn
+        ? auth.displayName
+        : profile.name;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -48,7 +53,7 @@ class HomeHeader extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(
-                      '${Formatters.greeting(DateTime.now())}, ${profile.name} 👋',
+                      '${Formatters.greeting(DateTime.now())}, $displayName 👋',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.caption.copyWith(
@@ -63,7 +68,7 @@ class HomeHeader extends StatelessWidget {
               ),
               const SizedBox(width: AppSpacing.md),
               _AvatarButton(
-                initials: Formatters.initials(profile.name),
+                initials: Formatters.initials(displayName),
                 onTap: onOpenProfile,
               ),
             ],

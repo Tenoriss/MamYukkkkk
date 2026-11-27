@@ -95,6 +95,16 @@ class AuthProvider extends ChangeNotifier {
     });
   }
 
+  Future<void> updateName(String name) async {
+    final String trimmed = name.trim();
+    if (trimmed.isEmpty || _account == null || trimmed == _account!.name) {
+      return;
+    }
+    final UserAccount updated = await _repository.updateName(trimmed);
+    _account = updated;
+    notifyListeners();
+  }
+
   Future<void> signOut() async {
     await _repository.signOut();
     _account = null;

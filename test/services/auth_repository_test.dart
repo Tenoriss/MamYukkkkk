@@ -185,6 +185,23 @@ void main() {
         isA<UserAccount>(),
       );
     });
+
+    test('updateName memperbarui nama akun yang sedang aktif', () async {
+      final LocalAuthRepository repo = LocalAuthRepository();
+      await repo.signUp(
+        name: 'Rani',
+        email: 'rani@mail.com',
+        password: 'password123',
+      );
+
+      final UserAccount updated = await repo.updateName('  Rani Putri  ');
+      expect(updated.name, 'Rani Putri');
+      expect(updated.email, 'rani@mail.com');
+
+      final UserAccount? restored = await LocalAuthRepository()
+          .restoreSession();
+      expect(restored?.name, 'Rani Putri');
+    });
   });
 
   group('helper', () {

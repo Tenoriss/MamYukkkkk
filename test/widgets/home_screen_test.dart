@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mamyukk/app.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/models/coordinate.dart';
+import 'package:mamyukk/providers/auth_provider.dart';
 import 'package:mamyukk/providers/location_provider.dart';
 import 'package:mamyukk/providers/profile_provider.dart';
 import 'package:mamyukk/providers/warung_provider.dart';
@@ -55,6 +56,41 @@ void main() {
     expect(find.text('Di sekitarmu'), findsOneWidget);
     expect(find.text('Kategori'), findsOneWidget);
     expect(find.text('Bakso'), findsWidgets);
+  });
+
+  testWidgets('Home menyapa nama akun pengguna saat sudah login', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    final WarungProvider warungProvider = readyWarungProvider(
+      origin: const Coordinate(latitude: -7.4249, longitude: 109.2396),
+    );
+    await warungProvider.load();
+    final AuthProvider auth = AuthProvider();
+    await auth.initialize();
+    await auth.signUp(
+      name: 'Rani',
+      email: 'rani@mail.com',
+      password: 'password123',
+    );
+    final ProfileProvider profile = ProfileProvider(storage: StorageService());
+    await profile.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const Scaffold(body: HomeScreen()),
+        warungProvider: warungProvider,
+        authProvider: auth,
+        profileProvider: profile,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 200));
+
+    expect(find.textContaining('Rani'), findsOneWidget);
+    expect(find.textContaining('Foodies'), findsNothing);
   });
 
   testWidgets('Home menampilkan banner Mode Tanggal Tua', (
