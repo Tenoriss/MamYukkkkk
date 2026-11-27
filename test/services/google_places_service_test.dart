@@ -1,9 +1,28 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mamyukk/data/repositories/warung_repository.dart';
 import 'package:mamyukk/models/coordinate.dart';
 import 'package:mamyukk/models/warung.dart';
 import 'package:mamyukk/services/google_places_service.dart';
 
 void main() {
+  group('ApiWarungRepository 3 kolom XAMPP/Hokas', () {
+    test('fromThreeColumnOrFullJson memetakan 3 kolom tabel_kuliner_mamyukk', () {
+      final Warung w = ApiWarungRepository.fromThreeColumnOrFullJson(
+        <String, dynamic>{
+          'id_warung': 3,
+          'nama_warung': 'Nasi Goreng Mas Rohim (Nasi Goreng)',
+          'detail_kuliner':
+              'Rp 12.000 - Rp 20.000 | Buka 17.00 - 02.00 (Begadang) | Jl. HR Bunyamin No. 88, Purwokerto',
+        },
+      );
+
+      expect(w.id, 'db-3');
+      expect(w.name, 'Nasi Goreng Mas Rohim (Nasi Goreng)');
+      expect(w.address, 'Jl. HR Bunyamin No. 88, Purwokerto');
+      expect(w.isOpenForBegadang, isTrue);
+    });
+  });
+
   group('GooglePlacesService', () {
     test('membentuk URI nearbysearch dengan koordinat & opennow=true', () {
       const GooglePlacesService service = GooglePlacesService(
