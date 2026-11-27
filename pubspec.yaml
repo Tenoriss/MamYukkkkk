@@ -1,0 +1,51 @@
+name: mamyukk
+description: "Mamyukk - temukan warung makan & kuliner terdekat. Laper? Mamyukk aja!"
+publish_to: 'none'
+
+# Phase 1: frontend saja (belum ada backend / REST API).
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State management ringan & mudah dites.
+  provider: ^6.1.5
+  # Permission + posisi perangkat (GPS).
+  geolocator: ^14.1.2
+  # Penyimpanan lokal favorit / preferensi.
+  shared_preferences: ^2.5.5
+  # Peta interaktif (butuh API key, lihat README).
+  google_maps_flutter: ^2.18.1
+  # Buka Google Maps untuk petunjuk arah.
+  url_launcher: ^6.3.2
+  # Hash password akun lokal (SHA-256 + salt). Frontend-only, bukan auth produksi.
+  crypto: ^3.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800

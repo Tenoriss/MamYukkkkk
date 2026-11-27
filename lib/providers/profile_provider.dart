@@ -1,0 +1,67 @@
+import 'dart:async';
+import 'package:mamyukk/core/constants/app_constants.dart';
+import 'package:mamyukk/core/ui.dart';
+import 'package:mamyukk/models/user_profile.dart';
+import 'package:mamyukk/services/storage_service.dart';
+
+/// Profil ringan & preferensi aplikasi (tanpa autentikasi pada Fase 1).
+class ProfileProvider extends ChangeNotifier {
+  ProfileProvider({StorageService? storage})
+    : _storage = storage ?? StorageService();
+
+  final StorageService _storage;
+
+  String _name = AppDefaults.guestName;
+  bool _autoLocation = true;
+  bool _reminder = false;
+  bool _isLoaded = false;
+
+  String get name => _name;
+  bool get autoLocation => _autoLocation;
+  bool get reminder => _reminder;
+  bool get isLoaded => _isLoaded;
+
+  UserProfile get profile => UserProfile(name: _name);
+
+  Future<void> load() async {
+    _name = await _storage.userName() ?? AppDefaults.guestName;
+    _autoLocation = await _storage.autoLocation();
+    _reminder = await _storage.restaurantReminder();
+    _isLoaded = true;
+    notifyListeners();
+  }
+
+  Future<void> setName(String value) async {
+    final String trimmed = value.trim();
+    if (trimmed.isEmpty || trimmed == _name) return;
+    _name = trimmed;
+    notifyListeners();
+    await _storage.saveUserName(trimmed);
+  }
+
+  Future<void> setAutoLocation(bool value) async {
+    if (_autoLocation == value) return;
+    _autoLocation = value;
+    notifyListeners();
+    await _storage.setAutoLocation(value);
+  }
+
+  Future<void> setReminder(bool value) async {
+    if (_reminder == value) return;
+    _reminder = value;
+    notifyListeners();
+    await _storage.setRestaurantReminder(value);
+  }
+
+  /// Menandai onboarding belum selesai (untuk demo ulang alur).
+  Future<void> resetOnboarding() => _storage.setOnboardingCompleted(false);
+
+  /// Menghapus seluruh data lokal (favorit, nama, preferensi).
+  Future<void> resetAllLocalData() async {
+    await _storage.clearAll();
+    _name = AppDefaults.guestName;
+    _autoLocation = true;
+    _reminder = false;
+    notifyListeners();
+  }
+}
