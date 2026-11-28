@@ -56,6 +56,15 @@ class _OrderScreenState extends State<OrderScreen> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final AuthProvider auth = context.read<AuthProvider>();
+    if (!auth.isSignedIn) {
+      showAppSnackBar(
+        context,
+        'Masuk atau daftar dulu untuk memesan ya.',
+        type: AppSnackType.error,
+      );
+      return;
+    }
     setState(() => _saving = true);
     final WarungOrder order = await context.read<OrderProvider>().create(
       warung: widget.warung,
@@ -76,7 +85,9 @@ class _OrderScreenState extends State<OrderScreen> {
   Widget build(BuildContext context) {
     final Warung warung = widget.warung;
     final AuthProvider auth = context.watch<AuthProvider>();
-    final String greeting = 'Pesan sebagai ${auth.displayName}';
+    final String greeting = auth.isSignedIn
+        ? 'Pesan sebagai ${auth.displayName}'
+        : 'Masuk dulu untuk memesan';
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -257,12 +268,30 @@ class _OrderScreenState extends State<OrderScreen> {
                           'Belum dikirim ke warung atau server mana pun.',
                     ),
                     const SizedBox(height: AppSpacing.xl),
-                    ClayButton(
-                      label: 'Simpan pesanan',
-                      icon: Icons.shopping_bag_rounded,
-                      isLoading: _saving,
-                      onPressed: _saving ? null : _save,
-                    ),
+                    if (!auth.isSignedIn) ...<Widget>[
+                      InfoNote(
+                        icon: Icons.lock_outline_rounded,
+                        text:
+                            'Fitur pesan khusus pengguna yang sudah masuk. '
+                            'Kembali ke beranda lalu pilih "Masuk" atau '
+                            '"Buat akun baru".',
+                        background: AppColors.dangerSoft,
+                        foreground: AppColors.danger,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      ClayButton(
+                        label: 'Kembali ke beranda',
+                        variant: ClayButtonVariant.secondary,
+                        icon: Icons.arrow_back_rounded,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                      ),
+                    ] else
+                      ClayButton(
+                        label: 'Simpan pesanan',
+                        icon: Icons.shopping_bag_rounded,
+                        isLoading: _saving,
+                        onPressed: _saving ? null : _save,
+                      ),
                     const SizedBox(height: AppSpacing.md),
                     Center(
                       child: Text(

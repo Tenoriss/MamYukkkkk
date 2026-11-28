@@ -40,18 +40,9 @@ class MockWarungRepository implements WarungRepository {
   }
 }
 
-/// Implementasi repository terhubung ke Public API backend PHP
-/// (`backend/api/warungs.php` & `backend/tampil_data.php`) di XAMPP lokal
-/// atau Hosting Hokas (1 database `db_mamyukk_kuliner`, 1 tabel = 3 kolom:
-/// `id_warung`, `nama_warung`, `detail_kuliner`).
-///
-/// Catatan Arsitektur Mamyukk Core:
-/// - Aplikasi Flutter menggunakan pendekatan **Guest-First** dan hanya
-///   mengonsumsi Public API (`GET`).
-/// - Seluruh operasi tambah/edit/hapus warung di database dilakukan melalui
-///   Website Admin Console terpisah yang memanggil Admin API terautentikasi
-///   (`backend/api/admin/warungs.php`). Aplikasi mobile TIDAK pernah menyimpan
-///   token Admin API.
+/// Implementasi repository terhubung ke backend PHP (`backend/tampil_data.php`)
+/// di XAMPP lokal atau Hosting Hokas (1 database `db_mamyukk_kuliner`,
+/// 1 tabel = 3 kolom: `id_warung`, `nama_warung`, `detail_kuliner`).
 class ApiWarungRepository implements WarungRepository {
   ApiWarungRepository({ApiClient? client})
     : _client = client ?? const ApiClient();
@@ -60,15 +51,10 @@ class ApiWarungRepository implements WarungRepository {
 
   @override
   Future<List<Warung>> fetchWarungs() async {
-    Map<String, dynamic> payload;
-    try {
-      payload = await _client.getJson('api/warungs.php');
-    } catch (_) {
-      payload = await _client.getJson(
-        'tampil_data.php',
-        query: const <String, String>{'format': 'json'},
-      );
-    }
+    final Map<String, dynamic> payload = await _client.getJson(
+      'tampil_data.php',
+      query: const <String, String>{'format': 'json'},
+    );
     final List<dynamic> list =
         payload['data'] as List<dynamic>? ?? const <dynamic>[];
     return list
@@ -77,22 +63,13 @@ class ApiWarungRepository implements WarungRepository {
         .toList(growable: false);
   }
 
-  /// Mengambil detail satu warung berdasarkan `id_warung` dari Public API.
-  Future<Warung> fetchWarungDetail(String id) async {
-    final Map<String, dynamic> payload = await _client.getJson(
-      'api/warung_detail.php',
-      query: <String, String>{'id': id},
-    );
-    final Map<String, dynamic> data =
-        payload['data'] as Map<String, dynamic>? ?? const <String, dynamic>{};
-    return fromThreeColumnOrFullJson(data);
-  }
-
   @override
   Future<Warung> addWarung(Warung warung) async {
-    // Pada arsitektur Guest-First Mamyukk Core, mutasi database server
-    // dikhususkan bagi Admin Console melalui Admin API terproteksi.
-    // Penambahan dari aplikasi pengguna disimpan sebagai saran lokal di sesi.
+    await _client.postJson('tambah_data.php', <String, dynamic>{
+      'nama_warung': '${warung.name} (${warung.categoryLabel})',
+      'detail_kuliner':
+          '${warung.priceLabel} | Buka ${warung.hoursLabel} | ${warung.address}',
+    });
     return warung;
   }
 

@@ -1,36 +1,35 @@
 <?php
 /**
  * ENDPOINT TAMBAH DATA KE TABEL 3 KOLOM (`tabel_kuliner_mamyukk`)
- *
- * Sesuai arsitektur Mamyukk Core:
- * Penambahan data warung hanya diizinkan untuk Administrator yang terautentikasi
- * melalui token Server-to-Server (`X-Admin-Api-Key` / `Authorization: Bearer`).
- * Endpoint utama Admin CRUD berada di `backend/api/admin/warungs.php`.
+ * Menerima POST (`nama_warung`, `detail_kuliner`) dari form aplikasi HP atau web.
  */
 
-require_once __DIR__ . '/auth_admin.php';
+require_once __DIR__ . '/config.php';
 
-apply_cors_headers(true);
-require_admin_auth();
+header('Content-Type: application/json; charset=utf-8');
 
-if (strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-    send_json_error(
-        'Gunakan metode POST untuk menambah data warung.',
-        405,
-        'METHOD_NOT_ALLOWED'
-    );
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Gunakan metode POST untuk menambah data warung.',
+    ]);
+    exit;
 }
 
-$payload = get_request_payload();
-$validation = validate_and_pack_warung_payload($payload, null, false);
+$raw = file_get_contents('php://input');
+$json = json_decode($raw ?: '', true);
 
-if (!$validation['ok']) {
-    send_json_error(
-        'Validasi data warung gagal.',
-        422,
-        'VALIDATION_ERROR',
-        $validation['errors']
-    );
+$namaWarung = trim((string) ($_POST['nama_warung'] ?? $json['nama_warung'] ?? $json['name'] ?? ''));
+$detailKuliner = trim((string) ($_POST['detail_kuliner'] ?? $json['detail_kuliner'] ?? $json['address'] ?? ''));
+
+if ($namaWarung === '' || $detailKuliner === '') {
+    http_response_code(400);
+    echo json_encode([
+        'status' => 'error',
+        'message' => 'Kolom nama_warung dan detail_kuliner wajib diisi.',
+    ]);
+    exit;
 }
 
 try {
@@ -39,24 +38,24 @@ try {
         "INSERT INTO {$NAMA_TABEL} (nama_warung, detail_kuliner) VALUES (:nama, :detail)"
     );
     $stmt->execute([
-        ':nama' => $validation['nama_warung'],
-        ':detail' => $validation['detail_kuliner'],
+        ':nama' => $namaWarung,
+        ':detail' => $detailKuliner,
     ]);
     $newId = (int) $pdo->lastInsertId();
 
-    send_json_success(
-        map_row_to_warung([
+    echo json_encode([
+        'status' => 'ok',
+        'judul_database' => $JUDUL_DATABASE,
+        'data' => [
             'id_warung' => $newId,
-            'nama_warung' => $validation['nama_warung'],
-            'detail_kuliner' => $validation['detail_kuliner'],
-        ]),
-        'Data warung baru berhasil ditambahkan.',
-        201
-    );
+            'nama_warung' => $namaWarung,
+            'detail_kuliner' => $detailKuliner,
+        ],
+    ], JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {
-    send_json_error(
-        'Terjadi kesalahan saat menyimpan data warung ke database.',
-        500,
-        'DATABASE_ERROR'
-    );
+    http_response_code(500);
+    echo json_encode([
+        'status' => 'error',
+        'message' => $e->getMessage(),
+    ]);
 }

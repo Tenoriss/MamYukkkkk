@@ -1,18 +1,16 @@
 <?php
 /**
- * PROGRAM DATABASE TAMPIL DATA — MAMYUKK CORE (XAMPP & HOSTING HOKAS)
+ * PROGRAM DATABASE TAMPIL DATA — MAMYUKK (XAMPP & HOSTING HOKAS)
  *
- * Memenuhi seluruh ketentuan projek dosen & arsitektur Mamyukk Core:
+ * Memenuhi seluruh ketentuan projek dosen:
  * - 1 Database: db_mamyukk_kuliner
  * - 1 Tabel = 3 Kolom: tabel_kuliner_mamyukk (id_warung, nama_warung, detail_kuliner)
  * - Judul di tampilan disesuaikan dengan judul database ($JUDUL_DATABASE)
- * - Mendukung output JSON (?format=json) untuk aplikasi Flutter Guest-First
+ * - Mendukung output JSON (?format=json) untuk APK Flutter di HP
  * - Mendukung tampilan mobile Claymorphism langsung di HP + Mode Begadang otomatis (21:00-04:00)
  */
 
-require_once __DIR__ . '/helpers.php';
-
-apply_cors_headers(false);
+require_once __DIR__ . '/config.php';
 
 $error_db = null;
 $rows = [];
@@ -29,16 +27,54 @@ try {
         );
         $stmt->execute([':kw' => '%Begadang%']);
     } else {
-        $stmt = $pdo->prepare(
+        $stmt = $pdo->query(
             "SELECT id_warung, nama_warung, detail_kuliner
              FROM {$NAMA_TABEL}
              ORDER BY id_warung ASC"
         );
-        $stmt->execute();
     }
     $rows = $stmt->fetchAll();
 } catch (Throwable $e) {
-    $error_db = 'Koneksi database belum aktif atau tabel belum di-import.';
+    $error_db = $e->getMessage();
+}
+
+/**
+ * Mengurai kolom ke-3 (`detail_kuliner`) agar juga kompatibel penuh dengan
+ * model `Warung` pada aplikasi Flutter Mamyukk di HP.
+ */
+function map_row_to_warung(array $row): array {
+    $id = (int) ($row['id_warung'] ?? 0);
+    $namaRaw = (string) ($row['nama_warung'] ?? '');
+    $detailRaw = (string) ($row['detail_kuliner'] ?? '');
+
+    $parts = array_map('trim', explode('|', $detailRaw));
+    $hargaLabel = $parts[0] ?? 'Rp 10.000';
+    $jamLabel = $parts[1] ?? 'Buka 09.00 - 21.00';
+    $alamatLabel = $parts[2] ?? 'Purwokerto';
+
+    $isBegadang = stripos($detailRaw, 'Begadang') !== false;
+    return [
+        // 3 Kolom utama sesuai ketentuan dosen
+        'id_warung' => $id,
+        'nama_warung' => $namaRaw,
+        'detail_kuliner' => $detailRaw,
+        // Field kompatibilitas untuk aplikasi Flutter Mamyukk
+        'id' => 'db-' . $id,
+        'name' => $namaRaw,
+        'address' => $alamatLabel,
+        'latitude' => -7.4249,
+        'longitude' => 109.2396,
+        'category' => 'bakso',
+        'price_min' => 10000,
+        'price_max' => 18000,
+        'description' => $hargaLabel . ' · ' . $jamLabel,
+        'image_url' => 'assets/images/food_bakso.jpg',
+        'open_time' => $isBegadang ? '17:00' : '09:00',
+        'close_time' => $isBegadang ? '02:00' : '21:00',
+        'rating' => 4.7,
+        'review_count' => 120,
+        'student_friendly' => true,
+    ];
 }
 
 $mapped = array_map('map_row_to_warung', $rows);
@@ -46,14 +82,19 @@ $wantsJson = (isset($_GET['format']) && $_GET['format'] === 'json') ||
     (isset($_SERVER['HTTP_ACCEPT']) && strpos($_SERVER['HTTP_ACCEPT'], 'application/json') !== false);
 
 if ($wantsJson) {
-    if ($error_db !== null) {
-        send_json_error($error_db, 500, 'DATABASE_ERROR');
-    }
-    send_json_success(
-        $mapped,
-        'Berhasil memuat daftar warung Mamyukk.',
-        200
-    );
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'status' => $error_db === null ? 'ok' : 'error',
+        'judul_database' => $JUDUL_DATABASE,
+        'nama_tabel' => $NAMA_TABEL,
+        'kolom_tabel' => ['id_warung', 'nama_warung', 'detail_kuliner'],
+        'mode_begadang_aktif' => is_jam_begadang(),
+        'waktu_server' => date('H:i'),
+        'total_data' => count($mapped),
+        'error' => $error_db,
+        'data' => $mapped,
+    ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 $isNight = isset($_GET['mode']) ? ($_GET['mode'] === 'begadang') : is_jam_begadang();
@@ -146,7 +187,7 @@ $isNight = isset($_GET['mode']) ? ($_GET['mode'] === 'begadang') : is_jam_begada
         <a class="clay-btn" href="?begadang=<?= $filter_begadang ? '0' : '1' ?>">
           <?= $filter_begadang ? 'Tampilkan Semua Jam' : 'Filter Warung Begadang (21:00–04:00)' ?>
         </a>
-        <a class="clay-btn" style="background:#5CA673;" href="api/warungs.php">Public JSON API</a>
+        <a class="clay-btn" style="background:#5CA673;" href="?format=json">Lihat Output JSON API</a>
       </div>
     </div>
 

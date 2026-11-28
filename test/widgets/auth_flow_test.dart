@@ -284,7 +284,7 @@ void main() {
       expect(orders.orders.single.quantity, 1);
     });
 
-    testWidgets('pengguna Guest-First bisa langsung menyimpan pesanan lokal', (
+    testWidgets('pengguna yang belum masuk tidak bisa menyimpan pesanan', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -302,18 +302,17 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.text('Simpan pesanan'), findsOneWidget);
-      await tester.tap(find.text('Simpan pesanan'));
-      await settle(tester);
-
-      expect(find.text('Pesanan tercatat'), findsOneWidget);
-      expect(orders.count, 1);
-      expect(orders.orders.single.warungId, 'w01');
+      expect(
+        find.textContaining('Fitur pesan khusus pengguna'),
+        findsOneWidget,
+      );
+      expect(find.text('Simpan pesanan'), findsNothing);
+      expect(orders.isEmpty, isTrue);
     });
   });
 
-  group('Profil & Guest-First', () {
-    testWidgets('menampilkan kartu profil Guest-First tanpa tombol login', (
+  group('Profil & mode tamu', () {
+    testWidgets('tamu bisa keluar dari mode tamu dan kembali ke landing', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -326,13 +325,26 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.text('Foodies'), findsOneWidget);
-      expect(find.text('Ubah'), findsOneWidget);
-      expect(find.text('Keluar dari mode tamu'), findsNothing);
+      expect(find.text('Kamu sedang bertamu'), findsOneWidget);
+      expect(find.text('Keluar dari mode tamu'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Keluar dari mode tamu'));
+      await settle(tester);
+      await tester.tap(find.text('Keluar dari mode tamu'));
+      await settle(tester);
+      expect(find.text('Keluar dari mode tamu?'), findsOneWidget);
+
+      await tester.tap(find.text('Keluar').last);
+      await settle(tester);
+
+      expect(auth.isGuest, isFalse);
+      expect(auth.status, AuthStatus.signedOut);
+      // Kembali ke landing page.
+      expect(find.text('Buat akun baru'), findsOneWidget);
     });
 
     testWidgets(
-      'pengguna hanya melihat satu kartu profil tanpa duplikat',
+      'pengguna yang masuk hanya melihat profil akunnya (tanpa akun demo Foodies)',
       (WidgetTester tester) async {
         useTallViewport(tester);
         final AuthProvider auth = AuthProvider();
@@ -349,12 +361,15 @@ void main() {
         await settle(tester);
 
         expect(find.text('Rani'), findsOneWidget);
+        expect(find.text('rani@mail.com'), findsOneWidget);
         expect(find.text('Foodies'), findsNothing);
-        expect(find.text('Ubah'), findsOneWidget);
+        expect(find.text('Kamu sedang bertamu'), findsNothing);
+        expect(find.text('Keluar'), findsOneWidget);
+        expect(find.text('Keluar dari mode tamu'), findsNothing);
       },
     );
 
-    testWidgets('pengguna bisa mengubah nama profilnya', (
+    testWidgets('pengguna yang masuk bisa mengubah nama profilnya', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -385,8 +400,8 @@ void main() {
     });
   });
 
-  group('Detail warung & fitur pesan (Guest-First)', () {
-    testWidgets('Guest-First → tombol "Pesan makanan" langsung tersedia', (
+  group('Detail warung & fitur pesan', () {
+    testWidgets('belum masuk → tombol "Masuk untuk pesan"', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -400,16 +415,21 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.text('Pesan makanan'), findsOneWidget);
-      expect(find.text('Masuk untuk pesan'), findsNothing);
+      expect(find.text('Masuk untuk pesan'), findsOneWidget);
+      expect(find.text('Pesan makanan'), findsNothing);
     });
 
-    testWidgets('tombol "Pesan makanan" membuka form pesan', (
+    testWidgets('sudah masuk → tombol "Pesan makanan" membuka form pesan', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
       final AuthProvider auth = AuthProvider();
       await auth.initialize();
+      await auth.signUp(
+        name: 'Rani',
+        email: 'rani@mail.com',
+        password: 'password123',
+      );
       await tester.pumpWidget(
         buildTestApp(
           home: RestaurantDetailScreen(warung: warungById('w01')),
