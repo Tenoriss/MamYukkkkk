@@ -14,7 +14,6 @@ import 'package:mamyukk/providers/favorites_provider.dart';
 import 'package:mamyukk/providers/location_provider.dart';
 import 'package:mamyukk/providers/order_provider.dart';
 import 'package:mamyukk/providers/profile_provider.dart';
-import 'package:mamyukk/screens/auth/auth_flow.dart';
 import 'package:mamyukk/screens/location/widgets/location_options_sheet.dart';
 import 'package:mamyukk/screens/main_shell_scope.dart';
 import 'package:mamyukk/screens/profile/widgets/profile_tile.dart';
@@ -76,11 +75,11 @@ class ProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.lg),
             _AccountCard(
-              auth: auth,
+              name: auth.isSignedIn ? auth.displayName : user.name,
               roleLabel: '${user.roleLabel} · ${AppDefaults.areaLabel}',
               onEditName: () => _editName(context),
             ),
-            if (auth.isSignedIn) ...<Widget>[
+            if (orders.orders.isNotEmpty) ...<Widget>[
               const SizedBox(height: AppSpacing.xl),
               _SectionLabel(
                 title: 'Pesanan saya',
@@ -96,19 +95,6 @@ class ProfileScreen extends StatelessWidget {
                         const Divider(color: AppColors.hairline, height: 1),
                       _OrderTile(order: orders.orders[i]),
                     ],
-                    if (orders.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Text(
-                          'Belum ada pesanan. Buka detail warung lalu tekan '
-                          '"Pesan makanan".',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyles.caption.copyWith(
-                            color: AppColors.brownSoft,
-                            height: 1.45,
-                          ),
-                        ),
-                      ),
                   ],
                 ),
               ),
@@ -333,184 +319,67 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// Kartu akun: status masuk/tamu + tombol masuk, daftar, ubah nama, atau keluar.
+/// Kartu profil pengguna (Guest-First: langsung pakai aplikasi tanpa login).
 class _AccountCard extends StatelessWidget {
   const _AccountCard({
-    required this.auth,
+    required this.name,
     required this.roleLabel,
     required this.onEditName,
   });
 
-  final AuthProvider auth;
+  final String name;
   final String roleLabel;
   final VoidCallback onEditName;
 
-  Future<void> _openAuth(BuildContext context, {required bool signUp}) async {
-    final bool? done = await Navigator.of(
-      context,
-    ).pushNamed<bool>(signUp ? AppRoutes.signUp : AppRoutes.login);
-    if (done != true || !context.mounted) return;
-    await goAfterAuth(context);
-  }
-
-  Future<void> _signOut(BuildContext context, {bool guest = false}) async {
-    final bool ok = await showAppConfirmDialog(
-      context,
-      title: guest ? 'Keluar dari mode tamu?' : 'Keluar dari akun?',
-      message: guest
-          ? 'Kamu akan kembali ke halaman awal (landing) dan bisa memilih '
-                'masuk, daftar, atau lanjut sebagai tamu lagi.'
-          : 'Kamu akan kembali ke halaman awal. Pesanan yang tersimpan di '
-                'perangkat tidak dihapus.',
-      confirmLabel: 'Keluar',
-      destructive: true,
-    );
-    if (!ok || !context.mounted) return;
-    await context.read<AuthProvider>().signOut();
-    if (!context.mounted) return;
-    await Navigator.of(context).pushNamedAndRemoveUntil(
-      AppRoutes.landing,
-      (Route<dynamic> route) => false,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final bool signedIn = auth.isSignedIn;
-    final String name = signedIn ? auth.displayName : 'Kamu sedang bertamu';
-    final String subtitle = signedIn
-        ? (auth.account?.email ?? 'Akun lokal')
-        : 'Masuk atau daftar untuk bisa memesan makanan';
-
     return ClayCard(
       radius: AppRadius.lg,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Row(
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              if (signedIn)
-                Container(
-                  width: 56,
-                  height: 56,
-                  decoration: Clay.decoration(
-                    color: AppColors.primary,
-                    radius: 28,
-                    depth: ClayDepth.raised,
-                    gradient: const LinearGradient(
-                      colors: AppColors.sunsetGradient,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      auth.account?.initials ?? Formatters.initials(name),
-                      style: AppTextStyles.h3.copyWith(
-                        color: AppColors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                )
-              else
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: Clay.decoration(
-                    color: AppColors.peachSoft,
-                    radius: 22,
-                    depth: ClayDepth.soft,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.person_outline_rounded,
-                      size: 22,
-                      color: AppColors.primaryDark,
-                    ),
-                  ),
-                ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      name,
-                      style: signedIn
-                          ? AppTextStyles.h3
-                          : AppTextStyles.bodyStrong,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: AppTextStyles.caption.copyWith(
-                        color: AppColors.brownSoft,
-                      ),
-                    ),
-                    if (signedIn) ...<Widget>[
-                      const SizedBox(height: 2),
-                      Text(roleLabel, style: AppTextStyles.caption),
-                    ],
-                  ],
+          Container(
+            width: 56,
+            height: 56,
+            decoration: Clay.decoration(
+              color: AppColors.primary,
+              radius: 28,
+              depth: ClayDepth.raised,
+              gradient: const LinearGradient(
+                colors: AppColors.sunsetGradient,
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+            ),
+            child: Center(
+              child: Text(
+                Formatters.initials(name),
+                style: AppTextStyles.h3.copyWith(
+                  color: AppColors.white,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              if (signedIn) ...<Widget>[
-                const SizedBox(width: AppSpacing.sm),
-                ClayButton(
-                  label: 'Ubah',
-                  icon: Icons.edit_rounded,
-                  size: ClayButtonSize.small,
-                  variant: ClayButtonVariant.secondary,
-                  expand: false,
-                  onPressed: onEditName,
-                ),
-              ],
-            ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          if (signedIn)
-            ClayButton(
-              label: 'Keluar',
-              icon: Icons.logout_rounded,
-              size: ClayButtonSize.small,
-              variant: ClayButtonVariant.secondary,
-              onPressed: () => _signOut(context),
-            )
-          else
-            Row(
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Expanded(
-                  child: ClayButton(
-                    label: 'Masuk',
-                    icon: Icons.login_rounded,
-                    size: ClayButtonSize.small,
-                    onPressed: () => _openAuth(context, signUp: false),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: ClayButton(
-                    label: 'Daftar',
-                    icon: Icons.person_add_alt_1_rounded,
-                    size: ClayButtonSize.small,
-                    variant: ClayButtonVariant.secondary,
-                    onPressed: () => _openAuth(context, signUp: true),
-                  ),
-                ),
+                Text(name, style: AppTextStyles.h3),
+                const SizedBox(height: 2),
+                Text(roleLabel, style: AppTextStyles.caption),
               ],
             ),
-          // Tamu juga harus bisa kembali ke landing (mis. mau ganti akun).
-          if (!signedIn) ...<Widget>[
-            const SizedBox(height: AppSpacing.xs),
-            ClayButton(
-              label: 'Keluar dari mode tamu',
-              icon: Icons.logout_rounded,
-              size: ClayButtonSize.small,
-              variant: ClayButtonVariant.ghost,
-              onPressed: () => _signOut(context, guest: true),
-            ),
-          ],
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          ClayButton(
+            label: 'Ubah',
+            icon: Icons.edit_rounded,
+            size: ClayButtonSize.small,
+            variant: ClayButtonVariant.secondary,
+            expand: false,
+            onPressed: onEditName,
+          ),
         ],
       ),
     );

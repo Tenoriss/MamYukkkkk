@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:mamyukk/core/config/app_config.dart';
 import 'package:mamyukk/core/config/app_routes.dart';
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
@@ -74,13 +73,11 @@ class _SplashScreenState extends State<SplashScreen>
       auth.ensureReady(),
     ]);
     final bool onboardingDone = results.first as bool? ?? false;
-    // Sudah punya sesi (masuk atau tamu) → langsung ke aplikasi.
-    // Belum pernah masuk → landing page (Masuk / Buat akun / Tamu).
-    final bool hasSession =
-        auth.isSignedIn || (AppConfig.allowGuestBrowsing && auth.isGuest);
-    final String next = hasSession
-        ? (onboardingDone ? AppRoutes.shell : AppRoutes.onboarding)
-        : AppRoutes.landing;
+    // Guest-First: pengguna langsung masuk ke aplikasi tanpa perlu login/registrasi.
+    if (!auth.isSignedIn && !auth.isGuest) {
+      await auth.continueAsGuest();
+    }
+    final String next = onboardingDone ? AppRoutes.shell : AppRoutes.onboarding;
     if (!mounted) return;
     await Navigator.of(context).pushReplacementNamed(next);
   }

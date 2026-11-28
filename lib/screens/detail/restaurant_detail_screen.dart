@@ -7,7 +7,6 @@ import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/app_snackbar.dart';
 import 'package:mamyukk/core/utils/formatters.dart';
 import 'package:mamyukk/models/warung.dart';
-import 'package:mamyukk/providers/auth_provider.dart';
 import 'package:mamyukk/providers/favorites_provider.dart';
 import 'package:mamyukk/providers/warung_provider.dart';
 import 'package:mamyukk/providers/shell_provider.dart';
@@ -50,23 +49,8 @@ class RestaurantDetailScreen extends StatelessWidget {
     );
   }
 
-  /// Fitur Pesan dikunci untuk pengguna yang belum masuk/daftar.
+  /// Guest-First: pengguna langsung dapat membuat catatan pesanan tanpa login.
   Future<void> _openOrder(BuildContext context, Warung warung) async {
-    if (!context.read<AuthProvider>().isSignedIn) {
-      final bool? signedIn = await Navigator.of(
-        context,
-      ).pushNamed<bool>(AppRoutes.login);
-      if (!context.mounted) return;
-      if (signedIn != true) {
-        showAppSnackBar(
-          context,
-          'Masuk atau daftar dulu untuk memesan ya.',
-          type: AppSnackType.info,
-        );
-        return;
-      }
-    }
-    if (!context.mounted) return;
     await Navigator.of(
       context,
     ).pushNamed<void>(AppRoutes.order, arguments: warung);
@@ -84,8 +68,6 @@ class RestaurantDetailScreen extends StatelessWidget {
     final Warung current =
         context.watch<WarungProvider>().byId(warung.id) ?? warung;
     final FavoritesProvider favorites = context.watch<FavoritesProvider>();
-    final AuthProvider auth = context.watch<AuthProvider>();
-    final bool signedIn = auth.isSignedIn;
     final bool isFavorite = favorites.isFavorite(current.id);
     final bool isOpen = current.isOpenNow;
     final double topInset = MediaQuery.paddingOf(context).top;
@@ -300,10 +282,8 @@ class RestaurantDetailScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.xl),
                     ClayButton(
-                      label: signedIn ? 'Pesan makanan' : 'Masuk untuk pesan',
-                      icon: signedIn
-                          ? Icons.shopping_bag_rounded
-                          : Icons.lock_outline_rounded,
+                      label: 'Pesan makanan',
+                      icon: Icons.shopping_bag_rounded,
                       onPressed: () => _openOrder(context, current),
                     ),
                     const SizedBox(height: AppSpacing.sm + 2),

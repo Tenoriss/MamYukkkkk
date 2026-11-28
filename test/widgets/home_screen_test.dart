@@ -123,7 +123,7 @@ void main() {
     expect(find.text('Rekomendasi buat kamu'), findsOneWidget);
   });
 
-  testWidgets('Alur splash → landing → tamu → onboarding → izin → home', (
+  testWidgets('Alur Guest-First: splash → onboarding → izin → home', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(1080, 2400);
@@ -140,13 +140,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2300));
     await settleFlow(tester);
 
-    // Belum punya sesi → landing page (Masuk / Buat akun / Tamu).
-    expect(find.text('Buat akun baru'), findsOneWidget);
-    expect(find.text('Lanjut sebagai tamu'), findsOneWidget);
-
-    // Lanjut sebagai tamu → onboarding (karena onboarding belum selesai).
-    await tester.tap(find.text('Lanjut sebagai tamu'));
-    await settleFlow(tester);
+    // Guest-First: langsung masuk ke onboarding (tanpa layar login/daftar).
     expect(find.text('Temukan warung terdekat'), findsOneWidget);
 
     // Onboarding: halaman 2 dan 3.
