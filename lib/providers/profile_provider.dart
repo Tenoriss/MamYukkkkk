@@ -30,11 +30,10 @@ class ProfileProvider extends ChangeNotifier {
   bool get isBegadangLocked => !isBegadangTime;
 
   /// Status Mode Begadang (mode gelap claymorphism).
-  /// - Di luar jam begadang (04:00 – 20:59): selalu `false` (tampilan terang,
-  ///   dan Mode Begadang terkunci sampai pukul 21:00).
-  /// - Saat memasuki jam begadang (21:00 – 04:00): otomatis aktif (`true`,
-  ///   tampilan gelap) dan Mode Begadang terbuka.
-  bool get begadangMode => isBegadangTime ? (_begadangOverride ?? true) : false;
+  /// Sepenuhnya otomatis mengikuti jam:
+  /// - Jam 21:00 – 04:00 pagi: otomatis gelap (`true`) dan fitur Mode Begadang terbuka.
+  /// - Di luar jam itu (04:00 – 20:59): otomatis terang (`false`) dan Mode Begadang terkunci.
+  bool get begadangMode => isBegadangTime;
 
   UserProfile get profile => UserProfile(name: _name);
 

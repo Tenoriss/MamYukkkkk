@@ -192,7 +192,7 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Mode Begadang (21.00 – 04.00)',
                     subtitle: profile.isBegadangLocked
                         ? 'Terkunci di luar jam begadang · baru terbuka pukul 21.00'
-                        : 'Terbuka (21.00–04.00) · masuk untuk mengaktifkan mode gelap',
+                        : 'Otomatis mode gelap saat jam 21.00–04.00 · ketuk untuk buka warung malam',
                     onTap: () {
                       if (profile.isBegadangLocked) {
                         showAppSnackBar(
@@ -202,32 +202,8 @@ class ProfileScreen extends StatelessWidget {
                         );
                         return;
                       }
-                      profile.setBegadangMode(true);
                       AppNavigation.openBegadangMode(context);
                     },
-                    trailing: ClayToggle(
-                      value: profile.begadangMode,
-                      semanticLabel: 'Mode Begadang',
-                      onChanged: (bool value) async {
-                        if (profile.isBegadangLocked) {
-                          showAppSnackBar(
-                            context,
-                            'Mode Begadang terkunci sampai jam 21.00.',
-                            type: AppSnackType.info,
-                          );
-                          return;
-                        }
-                        await profile.setBegadangMode(value);
-                        if (!context.mounted) return;
-                        showAppSnackBar(
-                          context,
-                          value
-                              ? 'Mode Begadang (tampilan gelap) diaktifkan.'
-                              : 'Kembali ke tampilan terang.',
-                          type: AppSnackType.info,
-                        );
-                      },
-                    ),
                   ),
                   const Divider(color: AppColors.hairline, height: 1),
                   ProfileTile(

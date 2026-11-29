@@ -13,7 +13,6 @@ import 'package:mamyukk/widgets/category_chip.dart';
 import 'package:mamyukk/widgets/clay_button.dart';
 import 'package:mamyukk/widgets/clay_card.dart';
 import 'package:mamyukk/widgets/clay_icon_button.dart';
-import 'package:mamyukk/widgets/clay_toggle.dart';
 import 'package:mamyukk/widgets/empty_state.dart';
 import 'package:mamyukk/widgets/food_card.dart';
 import 'package:mamyukk/widgets/illustration.dart';
@@ -47,7 +46,6 @@ class _BegadangScreenState extends State<BegadangScreen> {
   @override
   Widget build(BuildContext context) {
     final WarungProvider provider = context.watch<WarungProvider>();
-    final ProfileProvider profile = context.watch<ProfileProvider>();
     final List<Warung> items = provider.forBegadang(
       category: _category,
       lateNightOnly: _lateNightOnly,
@@ -173,28 +171,6 @@ class _BegadangScreenState extends State<BegadangScreen> {
                                 color: AppColors.nightSubtext,
                                 height: 1.45,
                               ),
-                            ),
-                            const SizedBox(height: AppSpacing.md),
-                            Row(
-                              children: <Widget>[
-                                ClayToggle(
-                                  value: profile.begadangMode,
-                                  semanticLabel: 'Mode gelap begadang',
-                                  onChanged: (bool val) =>
-                                      profile.setBegadangMode(val),
-                                ),
-                                const SizedBox(width: AppSpacing.sm),
-                                Expanded(
-                                  child: Text(
-                                    profile.begadangMode
-                                        ? 'Mode gelap aktif (21.00–04.00)'
-                                        : 'Mode gelap nonaktif',
-                                    style: AppTextStyles.captionStrong.copyWith(
-                                      color: AppColors.butter,
-                                    ),
-                                  ),
-                                ),
-                              ],
                             ),
                           ],
                         ),
