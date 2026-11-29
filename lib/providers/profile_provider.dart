@@ -26,9 +26,15 @@ class ProfileProvider extends ChangeNotifier {
   /// Apakah waktu saat ini berada di rentang jam begadang (21:00 – 04:00 pagi).
   bool get isBegadangTime => TimeUtils.isBegadangHour(DateTime.now());
 
+  /// Mode Begadang terkunci di luar jam 21:00 – 04:00 pagi.
+  bool get isBegadangLocked => !isBegadangTime;
+
   /// Status Mode Begadang (mode gelap claymorphism).
-  /// Otomatis aktif pada jam 21:00 – 04:00 pagi kecuali diubah manual.
-  bool get begadangMode => _begadangOverride ?? isBegadangTime;
+  /// - Di luar jam begadang (04:00 – 20:59): selalu `false` (hanya tampilan terang,
+  ///   Mode Begadang terkunci sampai jam 21:00).
+  /// - Di dalam jam begadang (21:00 – 04:00): hanya menjadi gelap (`true`) ketika
+  ///   pengguna sudah masuk / mengaktifkan Mode Begadang.
+  bool get begadangMode => isBegadangTime && (_begadangOverride ?? false);
 
   UserProfile get profile => UserProfile(name: _name);
 
@@ -36,7 +42,9 @@ class ProfileProvider extends ChangeNotifier {
     _name = await _storage.userName() ?? AppDefaults.guestName;
     _autoLocation = await _storage.autoLocation();
     _reminder = await _storage.restaurantReminder();
-    _begadangOverride = await _storage.begadangMode();
+    // Mulai dalam tampilan terang; bila di luar jam 21:00-04:00 pastikan reset ke false
+    final bool? savedBegadang = await _storage.begadangMode();
+    _begadangOverride = isBegadangTime ? (savedBegadang ?? false) : false;
     _isLoaded = true;
     notifyListeners();
   }
@@ -63,11 +71,18 @@ class ProfileProvider extends ChangeNotifier {
     await _storage.setRestaurantReminder(value);
   }
 
-  Future<void> setBegadangMode(bool value) async {
-    if (_begadangOverride == value) return;
+  Future<bool> setBegadangMode(bool value) async {
+    if (value && !isBegadangTime) {
+      // Terkunci di luar jam 21:00 – 04:00 pagi
+      _begadangOverride = false;
+      notifyListeners();
+      return false;
+    }
+    if (_begadangOverride == value) return true;
     _begadangOverride = value;
     notifyListeners();
     await _storage.setBegadangMode(value);
+    return true;
   }
 
   /// Menandai onboarding belum selesai (untuk demo ulang alur).

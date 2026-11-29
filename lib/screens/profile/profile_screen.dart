@@ -186,22 +186,44 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 children: <Widget>[
                   ProfileTile(
-                    icon: Icons.nightlight_round,
+                    icon: profile.isBegadangLocked
+                        ? Icons.lock_clock_rounded
+                        : Icons.nightlight_round,
                     title: 'Mode Begadang (21.00 – 04.00)',
-                    subtitle:
-                        'Otomatis mode gelap saat malam · ketuk untuk buka warung malam',
-                    onTap: () => AppNavigation.openBegadangMode(context),
+                    subtitle: profile.isBegadangLocked
+                        ? 'Terkunci di luar jam begadang · baru terbuka pukul 21.00'
+                        : 'Terbuka (21.00–04.00) · masuk untuk mengaktifkan mode gelap',
+                    onTap: () {
+                      if (profile.isBegadangLocked) {
+                        showAppSnackBar(
+                          context,
+                          'Mode Begadang masih terkunci. Baru terbuka pada jam 21.00 – 04.00 pagi.',
+                          type: AppSnackType.info,
+                        );
+                        return;
+                      }
+                      profile.setBegadangMode(true);
+                      AppNavigation.openBegadangMode(context);
+                    },
                     trailing: ClayToggle(
                       value: profile.begadangMode,
                       semanticLabel: 'Mode Begadang',
                       onChanged: (bool value) async {
+                        if (profile.isBegadangLocked) {
+                          showAppSnackBar(
+                            context,
+                            'Mode Begadang terkunci sampai jam 21.00.',
+                            type: AppSnackType.info,
+                          );
+                          return;
+                        }
                         await profile.setBegadangMode(value);
                         if (!context.mounted) return;
                         showAppSnackBar(
                           context,
                           value
                               ? 'Mode Begadang (tampilan gelap) diaktifkan.'
-                              : 'Mode Begadang dinonaktifkan.',
+                              : 'Kembali ke tampilan terang.',
                           type: AppSnackType.info,
                         );
                       },

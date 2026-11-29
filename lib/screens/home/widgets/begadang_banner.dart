@@ -3,11 +3,16 @@ import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
 import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
+import 'package:mamyukk/providers/profile_provider.dart';
 import 'package:mamyukk/widgets/clay_button.dart';
 import 'package:mamyukk/widgets/clay_card.dart';
 import 'package:mamyukk/widgets/illustration.dart';
+import 'package:provider/provider.dart';
 
-/// Banner ajakan membuka Mode Begadang (21:00 – 04:00 pagi, otomatis mode gelap).
+/// Banner Mode Begadang (21:00 – 04:00 pagi).
+///
+/// - Di luar jam 21:00 – 04:00: tampil dalam status **Terkunci** (`🔒 Terkunci · Buka 21.00`).
+/// - Saat masuk jam 21:00 – 04:00: terbuka dan mengaktifkan tampilan gelap saat dimasuki.
 class BegadangBanner extends StatelessWidget {
   const BegadangBanner({required this.onTap, super.key});
 
@@ -15,6 +20,9 @@ class BegadangBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ProfileProvider profile = context.watch<ProfileProvider>();
+    final bool isLocked = profile.isBegadangLocked;
+
     return ClayCard(
       onTap: onTap,
       padding: const EdgeInsets.fromLTRB(
@@ -24,10 +32,12 @@ class BegadangBanner extends StatelessWidget {
         AppSpacing.lg,
       ),
       radius: AppRadius.lg,
-      gradient: const LinearGradient(
+      gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: AppColors.begadangBannerGradient,
+        colors: isLocked
+            ? const <Color>[Color(0xFFFFE5D4), Color(0xFFFAD3BC)]
+            : AppColors.begadangBannerGradient,
       ),
       clipBehavior: Clip.antiAlias,
       child: Row(
@@ -44,23 +54,33 @@ class BegadangBanner extends StatelessWidget {
                     vertical: 5,
                   ),
                   decoration: Clay.decoration(
-                    color: AppColors.nightElevated,
+                    color: isLocked
+                        ? AppColors.butterSoft
+                        : AppColors.nightElevated,
                     radius: AppRadius.pill,
                     depth: ClayDepth.soft,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Icon(
-                        Icons.nightlight_round,
+                      Icon(
+                        isLocked
+                            ? Icons.lock_clock_rounded
+                            : Icons.nightlight_round,
                         size: 13,
-                        color: AppColors.butter,
+                        color: isLocked
+                            ? AppColors.primaryDark
+                            : AppColors.butter,
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        'MODE BEGADANG · 21.00–04.00',
+                        isLocked
+                            ? 'TERKUNCI · BUKA JAM 21.00'
+                            : 'MODE BEGADANG · 21.00–04.00',
                         style: AppTextStyles.micro.copyWith(
-                          color: AppColors.butter,
+                          color: isLocked
+                              ? AppColors.brown
+                              : AppColors.butter,
                           fontSize: 9.5,
                         ),
                       ),
@@ -71,25 +91,35 @@ class BegadangBanner extends StatelessWidget {
                 Text(
                   'Lapar waktu\nnugas malam?',
                   style: AppTextStyles.h2.copyWith(
-                    color: AppColors.nightText,
+                    color: isLocked ? AppColors.brown : AppColors.nightText,
                     fontSize: 19,
                     height: 1.15,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Warung buka 21.00–04.00 · otomatis mode gelap',
+                  isLocked
+                      ? 'Mode Begadang terkunci · baru terbuka pukul 21.00–04.00'
+                      : 'Warung buka 21.00–04.00 · masuk untuk mode gelap',
                   style: AppTextStyles.caption.copyWith(
-                    color: AppColors.nightSubtext,
+                    color: isLocked
+                        ? AppColors.brownSoft
+                        : AppColors.nightSubtext,
                     fontSize: 11.5,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 ClayButton(
-                  label: 'Masuk Mode Begadang',
-                  icon: Icons.dark_mode_rounded,
+                  label: isLocked
+                      ? 'Terkunci · Buka 21.00'
+                      : 'Masuk Mode Begadang',
+                  icon: isLocked
+                      ? Icons.lock_rounded
+                      : Icons.dark_mode_rounded,
                   size: ClayButtonSize.small,
-                  variant: ClayButtonVariant.primary,
+                  variant: isLocked
+                      ? ClayButtonVariant.secondary
+                      : ClayButtonVariant.primary,
                   expand: false,
                   onPressed: onTap,
                 ),
