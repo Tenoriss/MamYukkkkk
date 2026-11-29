@@ -30,11 +30,11 @@ class ProfileProvider extends ChangeNotifier {
   bool get isBegadangLocked => !isBegadangTime;
 
   /// Status Mode Begadang (mode gelap claymorphism).
-  /// - Di luar jam begadang (04:00 – 20:59): selalu `false` (hanya tampilan terang,
-  ///   Mode Begadang terkunci sampai jam 21:00).
-  /// - Di dalam jam begadang (21:00 – 04:00): hanya menjadi gelap (`true`) ketika
-  ///   pengguna sudah masuk / mengaktifkan Mode Begadang.
-  bool get begadangMode => isBegadangTime && (_begadangOverride ?? false);
+  /// - Di luar jam begadang (04:00 – 20:59): selalu `false` (tampilan terang,
+  ///   dan Mode Begadang terkunci sampai pukul 21:00).
+  /// - Saat memasuki jam begadang (21:00 – 04:00): otomatis aktif (`true`,
+  ///   tampilan gelap) dan Mode Begadang terbuka.
+  bool get begadangMode => isBegadangTime ? (_begadangOverride ?? true) : false;
 
   UserProfile get profile => UserProfile(name: _name);
 
@@ -42,9 +42,8 @@ class ProfileProvider extends ChangeNotifier {
     _name = await _storage.userName() ?? AppDefaults.guestName;
     _autoLocation = await _storage.autoLocation();
     _reminder = await _storage.restaurantReminder();
-    // Mulai dalam tampilan terang; bila di luar jam 21:00-04:00 pastikan reset ke false
     final bool? savedBegadang = await _storage.begadangMode();
-    _begadangOverride = isBegadangTime ? (savedBegadang ?? false) : false;
+    _begadangOverride = isBegadangTime ? (savedBegadang ?? true) : false;
     _isLoaded = true;
     notifyListeners();
   }

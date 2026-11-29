@@ -100,7 +100,7 @@ class BegadangBanner extends StatelessWidget {
                 Text(
                   isLocked
                       ? 'Mode Begadang terkunci · baru terbuka pukul 21.00–04.00'
-                      : 'Warung buka 21.00–04.00 · masuk untuk mode gelap',
+                      : 'Warung buka 21.00–04.00 · otomatis mode gelap',
                   style: AppTextStyles.caption.copyWith(
                     color: isLocked
                         ? AppColors.brownSoft
