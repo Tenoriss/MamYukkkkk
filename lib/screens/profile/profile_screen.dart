@@ -191,19 +191,8 @@ class ProfileScreen extends StatelessWidget {
                         : Icons.nightlight_round,
                     title: 'Mode Begadang (21.00 – 04.00)',
                     subtitle: profile.isBegadangLocked
-                        ? 'Terkunci di luar jam begadang · baru terbuka pukul 21.00'
-                        : 'Otomatis mode gelap saat jam 21.00–04.00 · ketuk untuk buka warung malam',
-                    onTap: () {
-                      if (profile.isBegadangLocked) {
-                        showAppSnackBar(
-                          context,
-                          'Mode Begadang masih terkunci. Baru terbuka pada jam 21.00 – 04.00 pagi.',
-                          type: AppSnackType.info,
-                        );
-                        return;
-                      }
-                      AppNavigation.openBegadangMode(context);
-                    },
+                        ? 'Terkunci di luar jam begadang · aktif otomatis pukul 21.00'
+                        : 'Aktif otomatis sekarang · tampilan gelap & warung buka malam',
                   ),
                   const Divider(color: AppColors.hairline, height: 1),
                   ProfileTile(
