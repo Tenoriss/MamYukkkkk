@@ -68,11 +68,6 @@ class _SplashScreenState extends State<SplashScreen>
     _bootstrap();
   }
 
-  void _replayLogoAnimationAndSound() {
-    _controller.forward(from: 0);
-    SplashSoundService.instance.playSplashLogoChime();
-  }
-
   Future<void> _bootstrap() async {
     final AuthProvider auth = context.read<AuthProvider>();
     final List<Object?> results = await Future.wait<Object?>(<Future<Object?>>[
@@ -116,16 +111,12 @@ class _SplashScreenState extends State<SplashScreen>
               crossAxisAlignment: CrossAxisAlignment.center,
               children: <Widget>[
                 const Spacer(flex: 1),
-                GestureDetector(
-                  onTap: _replayLogoAnimationAndSound,
-                  behavior: HitTestBehavior.opaque,
-                  child: _AnimatedSplashLogo(
-                    introScale: _logoScale,
-                    introOpacity: _logoOpacity,
-                    introTilt: _logoTiltIntro,
-                    floatAnimation: _floatController,
-                    isDark: isDark,
-                  ),
+                _AnimatedSplashLogo(
+                  introScale: _logoScale,
+                  introOpacity: _logoOpacity,
+                  introTilt: _logoTiltIntro,
+                  floatAnimation: _floatController,
+                  isDark: isDark,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 FadeTransition(
