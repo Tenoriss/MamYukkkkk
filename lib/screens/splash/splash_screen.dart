@@ -8,6 +8,7 @@ import 'package:mamyukk/core/theme/app_text_styles.dart';
 import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/providers/auth_provider.dart';
+import 'package:mamyukk/services/sound_service.dart';
 import 'package:mamyukk/services/storage_service.dart';
 import 'package:mamyukk/widgets/illustration.dart';
 import 'package:mamyukk/widgets/screen_background.dart';
@@ -63,7 +64,13 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.35, 1, curve: Curves.easeOut),
     );
     _controller.forward();
+    SplashSoundService.instance.playSplashLogoChime();
     _bootstrap();
+  }
+
+  void _replayLogoAnimationAndSound() {
+    _controller.forward(from: 0);
+    SplashSoundService.instance.playSplashLogoChime();
   }
 
   Future<void> _bootstrap() async {
@@ -103,105 +110,117 @@ class _SplashScreenState extends State<SplashScreen>
             ? AppColors.nightGradient
             : const <Color>[Color(0xFFFFE4D2), AppColors.background],
         child: SafeArea(
-          child: Column(
-            children: <Widget>[
-              const Spacer(flex: 3),
-              _AnimatedSplashLogo(
-                introScale: _logoScale,
-                introOpacity: _logoOpacity,
-                introTilt: _logoTiltIntro,
-                floatAnimation: _floatController,
-                isDark: isDark,
-              ),
-              const SizedBox(height: AppSpacing.md),
-              FadeTransition(
-                opacity: _text,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, 0.18),
-                    end: Offset.zero,
-                  ).animate(_text),
-                  child: Column(
-                    children: <Widget>[
-                      Text.rich(
-                        TextSpan(
-                          children: <InlineSpan>[
-                            TextSpan(
-                              text: 'Mamy',
-                              style: AppTextStyles.display.copyWith(
-                                fontSize: 42,
-                                letterSpacing: -1.4,
-                                color: isDark
-                                    ? AppColors.nightText
-                                    : AppColors.brown,
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                const Spacer(flex: 1),
+                GestureDetector(
+                  onTap: _replayLogoAnimationAndSound,
+                  behavior: HitTestBehavior.opaque,
+                  child: _AnimatedSplashLogo(
+                    introScale: _logoScale,
+                    introOpacity: _logoOpacity,
+                    introTilt: _logoTiltIntro,
+                    floatAnimation: _floatController,
+                    isDark: isDark,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                FadeTransition(
+                  opacity: _text,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.18),
+                      end: Offset.zero,
+                    ).animate(_text),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        Text.rich(
+                          TextSpan(
+                            children: <InlineSpan>[
+                              TextSpan(
+                                text: 'Mamy',
+                                style: AppTextStyles.display.copyWith(
+                                  fontSize: 42,
+                                  letterSpacing: -1.4,
+                                  color: isDark
+                                      ? AppColors.nightText
+                                      : AppColors.brown,
+                                ),
                               ),
-                            ),
-                            TextSpan(
-                              text: 'ukk',
-                              style: AppTextStyles.display.copyWith(
-                                fontSize: 42,
-                                letterSpacing: -1.4,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        AppConstants.tagline,
-                        style: AppTextStyles.subtitle.copyWith(
-                          color: isDark
-                              ? AppColors.nightSubtext
-                              : AppColors.brownSoft,
-                        ),
-                      ),
-                      if (isDark) ...<Widget>[
-                        const SizedBox(height: AppSpacing.md),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 6,
-                          ),
-                          decoration: Clay.decoration(
-                            color: AppColors.nightElevated,
-                            radius: AppRadius.pill,
-                            depth: ClayDepth.soft,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const Icon(
-                                Icons.nightlight_round,
-                                size: 13,
-                                color: AppColors.butter,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'Mode Begadang · 21.00–04.00',
-                                style: AppTextStyles.micro.copyWith(
-                                  color: AppColors.butter,
+                              TextSpan(
+                                text: 'ukk',
+                                style: AppTextStyles.display.copyWith(
+                                  fontSize: 42,
+                                  letterSpacing: -1.4,
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
                           ),
+                          textAlign: TextAlign.center,
                         ),
+                        const SizedBox(height: 6),
+                        Text(
+                          AppConstants.tagline,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.subtitle.copyWith(
+                            color: isDark
+                                ? AppColors.nightSubtext
+                                : AppColors.brownSoft,
+                          ),
+                        ),
+                        if (isDark) ...<Widget>[
+                          const SizedBox(height: AppSpacing.md),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            decoration: Clay.decoration(
+                              color: AppColors.nightElevated,
+                              radius: AppRadius.pill,
+                              depth: ClayDepth.soft,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                const Icon(
+                                  Icons.nightlight_round,
+                                  size: 13,
+                                  color: AppColors.butter,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'Mode Begadang · 21.00–04.00',
+                                  style: AppTextStyles.micro.copyWith(
+                                    color: AppColors.butter,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-              const Spacer(flex: 4),
-              const _LoadingDots(),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                '${AppConstants.phaseLabel} · v${AppConstants.appVersion}',
-                style: AppTextStyles.micro.copyWith(
-                  color: isDark ? AppColors.nightSubtext : AppColors.muted,
+                const Spacer(flex: 1),
+                const _LoadingDots(),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  '${AppConstants.phaseLabel} · v${AppConstants.appVersion}',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.micro.copyWith(
+                    color: isDark ? AppColors.nightSubtext : AppColors.muted,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-            ],
+                const SizedBox(height: AppSpacing.xl),
+              ],
+            ),
           ),
         ),
       ),
@@ -307,9 +326,12 @@ class _AnimatedSplashLogo extends StatelessWidget {
                       ),
                     ),
                   ),
-                  // Maskot utama Mamyukk dengan efek melayang & goyang halus
+                  // Maskot utama Mamyukk dengan efek melayang & goyang halus.
+                  // Offset X +28px mengompensasi bayangan lantai kanan pada
+                  // aset mascot_logo.png agar mangkuk & wajah maskot tepat
+                  // berada di titik tengah vertikal/horizontal di atas judul.
                   Transform.translate(
-                    offset: Offset(0, bobY - 4),
+                    offset: Offset(28, bobY - 4),
                     child: Transform.rotate(
                       angle: tilt,
                       child: child,

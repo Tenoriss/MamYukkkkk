@@ -73,9 +73,12 @@ class LandingScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.lg),
                     Center(
-                      child: ClayIllustration(
-                        asset: AppAssets.mascot,
-                        height: 148,
+                      child: Transform.translate(
+                        offset: const Offset(19, 0),
+                        child: const ClayIllustration(
+                          asset: AppAssets.mascot,
+                          height: 148,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),

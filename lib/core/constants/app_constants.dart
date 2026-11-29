@@ -99,9 +99,10 @@ abstract final class AppDefaults {
   static const String guestName = 'Foodies';
 }
 
-/// Path aset gambar (ilustrasi clay + foto contoh).
+/// Path aset gambar (ilustrasi clay + foto contoh) & audio animasi.
 abstract final class AppAssets {
   static const String mascot = 'assets/images/mascot_logo.png';
+  static const String splashLogoSound = 'assets/audio/splash_logo_chime.wav';
   static const String onboardingNearby = 'assets/images/onboarding_nearby.png';
   static const String onboardingBudget = 'assets/images/onboarding_budget.png';
   static const String onboardingExplore =

@@ -116,9 +116,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   children: <Widget>[
                     Center(
-                      child: ClayIllustration(
-                        asset: AppAssets.mascot,
-                        height: 118,
+                      child: Transform.translate(
+                        offset: const Offset(15, 0),
+                        child: const ClayIllustration(
+                          asset: AppAssets.mascot,
+                          height: 118,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),

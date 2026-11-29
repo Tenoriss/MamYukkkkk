@@ -110,9 +110,12 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   children: <Widget>[
                     Center(
-                      child: ClayIllustration(
-                        asset: AppAssets.mascot,
-                        height: 96,
+                      child: Transform.translate(
+                        offset: const Offset(12, 0),
+                        child: const ClayIllustration(
+                          asset: AppAssets.mascot,
+                          height: 96,
+                        ),
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
