@@ -23,8 +23,48 @@ class ProfileProvider extends ChangeNotifier {
   bool get reminder => _reminder;
   bool get isLoaded => _isLoaded;
 
-  /// Apakah waktu saat ini berada di rentang jam begadang (21:00 – 04:00 pagi).
-  bool get isBegadangTime => TimeUtils.isBegadangHour(DateTime.now());
+  /// Override simulasi jam untuk keperluan demo ke dosen di siang hari
+  /// (diaktifkan lewat ketuk 3x pada baris Mode Begadang di halaman Profil).
+  bool? _demoBegadangSimulation;
+  int _demoTapCount = 0;
+  DateTime? _lastDemoTap;
+
+  /// Apakah waktu saat ini berada di rentang jam begadang (21:00 – 04:00 pagi)
+  /// atau sedang dalam mode simulasi demo dosen.
+  bool get isBegadangTime =>
+      _demoBegadangSimulation ?? TimeUtils.isBegadangHour(DateTime.now());
+
+  bool get isDemoSimulationActive => _demoBegadangSimulation != null;
+
+  /// Mencatat ketukan pada baris Mode Begadang di Profil; bila diketuk 3x cepat,
+  /// mengaktifkan/mematikan simulasi jam 22:00 untuk demo dosen dan mengembalikan `true`.
+  bool registerSecretDemoTap() {
+    final DateTime now = DateTime.now();
+    if (_lastDemoTap == null ||
+        now.difference(_lastDemoTap!) > const Duration(milliseconds: 1200)) {
+      _demoTapCount = 1;
+    } else {
+      _demoTapCount++;
+    }
+    _lastDemoTap = now;
+
+    if (_demoTapCount >= 3) {
+      _demoTapCount = 0;
+      toggleDemoBegadangSimulation();
+      return true;
+    }
+    return false;
+  }
+
+  /// Mengaktifkan/mematikan simulasi jam 22:00 untuk demo ke dosen di siang hari.
+  void toggleDemoBegadangSimulation() {
+    if (_demoBegadangSimulation == null) {
+      _demoBegadangSimulation = !TimeUtils.isBegadangHour(DateTime.now());
+    } else {
+      _demoBegadangSimulation = null;
+    }
+    notifyListeners();
+  }
 
   /// Mode Begadang terkunci di luar jam 21:00 – 04:00 pagi.
   bool get isBegadangLocked => !isBegadangTime;

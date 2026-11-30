@@ -193,6 +193,17 @@ class ProfileScreen extends StatelessWidget {
                     subtitle: profile.isBegadangLocked
                         ? 'Terkunci di luar jam begadang · aktif otomatis pukul 21.00'
                         : 'Aktif otomatis sekarang · tampilan gelap & warung buka malam',
+                    onTap: () {
+                      if (profile.registerSecretDemoTap()) {
+                        showAppSnackBar(
+                          context,
+                          profile.begadangMode
+                              ? 'Simulasi Demo Dosen: Jam 22.00 (Mode Begadang Aktif)'
+                              : 'Simulasi Demo Dosen: Jam Siang (Mode Terang & Terkunci)',
+                          type: AppSnackType.info,
+                        );
+                      }
+                    },
                   ),
                   const Divider(color: AppColors.hairline, height: 1),
                   ProfileTile(
