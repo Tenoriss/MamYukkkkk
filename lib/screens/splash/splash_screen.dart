@@ -8,7 +8,6 @@ import 'package:mamyukk/core/theme/app_text_styles.dart';
 import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/providers/auth_provider.dart';
-import 'package:mamyukk/services/sound_service.dart';
 import 'package:mamyukk/services/storage_service.dart';
 import 'package:mamyukk/widgets/illustration.dart';
 import 'package:mamyukk/widgets/screen_background.dart';
@@ -64,7 +63,6 @@ class _SplashScreenState extends State<SplashScreen>
       curve: const Interval(0.35, 1, curve: Curves.easeOut),
     );
     _controller.forward();
-    SplashSoundService.instance.playSplashLogoChime();
     _bootstrap();
   }
 
