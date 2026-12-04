@@ -37,15 +37,27 @@ class ClayCard extends StatelessWidget {
   final double? width;
   final double? height;
 
+  Color _resolveSurfaceColor(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    if (!isDark) return color;
+    if (color == AppColors.white) return AppColors.nightSurface;
+    if (color == AppColors.peachSoft) return const Color(0xFF3D2B23);
+    if (color == AppColors.mintSoft) return const Color(0xFF223529);
+    if (color == AppColors.butterSoft) return const Color(0xFF3C321E);
+    if (color == AppColors.dangerSoft) return const Color(0xFF3F211D);
+    return color;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final Color effectiveColor = _resolveSurfaceColor(context);
     final Widget card = Container(
       width: width,
       height: height,
       padding: padding,
       clipBehavior: clipBehavior,
       decoration: Clay.decoration(
-        color: color,
+        color: effectiveColor,
         radius: radius,
         depth: depth,
         gradient: gradient,

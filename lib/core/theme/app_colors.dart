@@ -49,4 +49,21 @@ abstract final class AppColors {
   static const List<Color> bannerGradient = <Color>[peach, butter];
   static const List<Color> sunsetGradient = <Color>[Color(0xFFFF9E73), primary];
   static const List<Color> mintGradient = <Color>[Color(0xFFC7E8CD), mint];
+
+  // --- Mode Begadang (Dark Claymorphism 21:00 – 04:00) ---
+  static const Color nightBackground = Color(0xFF231A16);
+  static const Color nightSurface = Color(0xFF312520);
+  static const Color nightCard = Color(0xFF3A2C26);
+  static const Color nightElevated = Color(0xFF47362E);
+  static const Color nightText = Color(0xFFFFF4E8);
+  static const Color nightSubtext = Color(0xFFD7C3B5);
+  static const Color nightHairline = Color(0xFF4A3931);
+  static const List<Color> nightGradient = <Color>[
+    Color(0xFF1D1512),
+    Color(0xFF281E1A),
+  ];
+  static const List<Color> begadangBannerGradient = <Color>[
+    Color(0xFF342520),
+    Color(0xFF4B342B),
+  ];
 }

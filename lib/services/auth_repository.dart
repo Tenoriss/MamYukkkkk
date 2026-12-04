@@ -31,6 +31,7 @@ abstract class AuthRepository {
     required String password,
   });
   Future<UserAccount> signIn({required String email, required String password});
+  Future<UserAccount> updateName(String name);
   Future<void> continueAsGuest();
   Future<bool> isGuest();
   Future<void> signOut();
@@ -140,6 +141,30 @@ class LocalAuthRepository implements AuthRepository {
       'Email belum terdaftar. Daftar dulu, yuk.',
       field: 'email',
     );
+  }
+
+  @override
+  Future<UserAccount> updateName(String name) async {
+    final String cleanName = name.trim();
+    if (cleanName.isEmpty) {
+      throw const AuthException('Nama wajib diisi.', field: 'name');
+    }
+    final String? userId = await _storage.sessionUserId();
+    if (userId == null) {
+      throw const AuthException('Belum ada sesi masuk.');
+    }
+    final List<Map<String, Object?>> accounts = await _storage.accounts();
+    for (int i = 0; i < accounts.length; i++) {
+      final Map<String, Object?> raw = accounts[i];
+      if (raw['id'] != userId) continue;
+      final UserAccount updated = UserAccount.fromJson(
+        raw,
+      ).copyWith(name: cleanName);
+      accounts[i] = <String, Object?>{...raw, ...updated.toJson()};
+      await _storage.saveAccounts(accounts);
+      return updated;
+    }
+    throw const AuthException('Akun tidak ditemukan.');
   }
 
   @override

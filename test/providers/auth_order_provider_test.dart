@@ -116,6 +116,20 @@ void main() {
       await auth.initialize();
       expect(auth.status, AuthStatus.signedOut);
     });
+
+    test('updateName memperbarui displayName akun yang sedang login', () async {
+      final AuthProvider auth = AuthProvider();
+      await auth.initialize();
+      await auth.signUp(
+        name: 'Rani',
+        email: 'rani@mail.com',
+        password: 'password123',
+      );
+
+      await auth.updateName('Rani Putri');
+      expect(auth.displayName, 'Rani Putri');
+      expect(auth.account?.name, 'Rani Putri');
+    });
   });
 
   group('OrderProvider', () {

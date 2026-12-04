@@ -1,6 +1,7 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/widgets/pressable.dart';
 
@@ -36,9 +37,10 @@ class ProfileTile extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(
+            decoration: Clay.decoration(
               color: danger ? const Color(0xFFFFEFE9) : AppColors.peachSoft,
-              borderRadius: BorderRadius.circular(AppRadius.xs),
+              radius: AppRadius.xs,
+              depth: ClayDepth.soft,
             ),
             child: Icon(icon, size: 18, color: tint),
           ),

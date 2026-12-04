@@ -81,6 +81,9 @@ abstract final class StorageKeys {
 
   /// Riwayat pesanan lokal (JSON array).
   static const String orders = 'mamyukk.orders';
+
+  /// Override manual Mode Begadang (opsional; default mengikuti jam 21:00–04:00).
+  static const String begadangMode = 'mamyukk.begadang_mode';
 }
 
 /// Nilai default (dipakai saat lokasi belum tersedia / mode demo).

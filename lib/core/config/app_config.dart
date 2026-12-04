@@ -17,11 +17,18 @@ abstract final class AppConfig {
 
   static bool get hasGoogleMapsApiKey => googleMapsApiKey.trim().isNotEmpty;
 
-  /// Base URL REST API Fase 2 (PHP). Default `10.0.2.2` = localhost dari
-  /// Android Emulator. Belum dipakai pada Fase 1.
+  /// Base URL REST API Fase 2 (PHP XAMPP / Hosting Hokas). Default `10.0.2.2`
+  /// = localhost dari Android Emulator.
   static const String apiBaseUrl = String.fromEnvironment(
     'MAMYUKK_API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000/api',
+    defaultValue: 'http://10.0.2.2/mamyukk_api',
+  );
+
+  /// Judul database yang ditampilkan di UI sesuai ketentuan projek dosen
+  /// ("judul di tampilan disesuaikan dg judul database").
+  static const String databaseTitle = String.fromEnvironment(
+    'MAMYUKK_DB_TITLE',
+    defaultValue: 'db_mamyukk_kuliner',
   );
 
   /// Izinkan "Lanjut sebagai tamu" dari landing page.

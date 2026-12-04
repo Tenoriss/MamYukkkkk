@@ -128,6 +128,14 @@ class Warung {
 
   bool get isOpenNow => isOpenAt(DateTime.now());
 
+  /// Apakah warung ini buka di jam begadang (21:00 – 04:00 pagi).
+  bool get isOpenForBegadang =>
+      TimeUtils.isOpenForBegadang(open: openTime, close: closeTime);
+
+  /// Apakah warung ini buka larut malam (≥ 23:00 atau lewat tengah malam).
+  bool get isOpenLateNight =>
+      TimeUtils.isOpenLateNight(open: openTime, close: closeTime);
+
   String get openStatusLabel => isOpenNow ? 'Buka sekarang' : 'Tutup';
 
   /// True jika warung mengarah ke aset lokal aplikasi.

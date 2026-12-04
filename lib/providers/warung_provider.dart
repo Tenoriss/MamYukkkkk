@@ -108,6 +108,30 @@ class WarungProvider extends ChangeNotifier {
     return filtered.take(limit).toList(growable: false);
   }
 
+  /// Warung yang buka pada jam begadang (21:00 – 04:00 pagi).
+  List<Warung> forBegadang({
+    FoodCategory? category,
+    bool lateNightOnly = false,
+    int limit = 20,
+  }) {
+    final FoodCategory selected = category ?? FoodCategory.all;
+    final List<Warung> filtered = _all.where((Warung warung) {
+      final bool matchesWindow = lateNightOnly
+          ? warung.isOpenLateNight
+          : warung.isOpenForBegadang;
+      final bool matchesCategory =
+          selected == FoodCategory.all || warung.category == selected;
+      return matchesWindow && matchesCategory;
+    }).toList();
+    filtered.sort((Warung a, Warung b) {
+      if (a.isOpenLateNight != b.isOpenLateNight) {
+        return a.isOpenLateNight ? -1 : 1;
+      }
+      return b.rating.compareTo(a.rating);
+    });
+    return filtered.take(limit).toList(growable: false);
+  }
+
   Warung? byId(String id) {
     for (final Warung warung in _all) {
       if (warung.id == id) return warung;

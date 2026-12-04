@@ -1,6 +1,7 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 
 /// Catatan kecil (disclaimer data contoh, info form, dsb).
@@ -26,9 +27,10 @@ class InfoNote extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
+      decoration: Clay.decoration(
         color: background,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        radius: AppRadius.md,
+        depth: ClayDepth.soft,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

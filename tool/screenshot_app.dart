@@ -49,6 +49,10 @@ class _DemoAuthRepository implements AuthRepository {
   }) async => _account;
 
   @override
+  Future<UserAccount> updateName(String name) async =>
+      _account.copyWith(name: name);
+
+  @override
   Future<void> continueAsGuest() async {}
 
   @override

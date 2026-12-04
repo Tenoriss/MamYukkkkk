@@ -69,6 +69,21 @@ class StorageService {
     await prefs.setBool(StorageKeys.restaurantReminder, value);
   }
 
+  Future<bool?> begadangMode() async {
+    final SharedPreferences prefs = await _instance;
+    if (!prefs.containsKey(StorageKeys.begadangMode)) return null;
+    return prefs.getBool(StorageKeys.begadangMode);
+  }
+
+  Future<void> setBegadangMode(bool? value) async {
+    final SharedPreferences prefs = await _instance;
+    if (value == null) {
+      await prefs.remove(StorageKeys.begadangMode);
+      return;
+    }
+    await prefs.setBool(StorageKeys.begadangMode, value);
+  }
+
   // --- Lokasi terakhir ---
   Future<Coordinate?> savedOrigin() async {
     final SharedPreferences prefs = await _instance;
@@ -183,6 +198,7 @@ class StorageService {
       StorageKeys.sessionUserId,
       StorageKeys.guestSession,
       StorageKeys.orders,
+      StorageKeys.begadangMode,
     ]) {
       await prefs.remove(key);
     }

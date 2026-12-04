@@ -45,4 +45,57 @@ abstract final class TimeUtils {
         ? 'Buka sekarang'
         : 'Tutup';
   }
+
+  /// Apakah waktu [at] berada pada jam begadang malam (21:00 – 04:00 pagi).
+  static bool isBegadangHour(DateTime at) {
+    return at.hour >= 21 || at.hour < 4;
+  }
+
+  /// Apakah warung masih beroperasi pada rentang jam begadang (21:00 – 04:00).
+  static bool isOpenForBegadang({
+    required String open,
+    required String close,
+  }) {
+    const List<(int, int)> checkPoints = <(int, int)>[
+      (21, 15),
+      (22, 0),
+      (23, 0),
+      (0, 30),
+      (2, 0),
+      (3, 30),
+    ];
+    for (final (int h, int m) in checkPoints) {
+      if (isOpenAt(
+        open: open,
+        close: close,
+        at: DateTime(2026, 1, 1, h, m),
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /// Apakah warung buka larut malam (≥ 23:00 atau lewat tengah malam).
+  static bool isOpenLateNight({
+    required String open,
+    required String close,
+  }) {
+    const List<(int, int)> latePoints = <(int, int)>[
+      (22, 45),
+      (23, 15),
+      (0, 30),
+      (1, 30),
+    ];
+    for (final (int h, int m) in latePoints) {
+      if (isOpenAt(
+        open: open,
+        close: close,
+        at: DateTime(2026, 1, 1, h, m),
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

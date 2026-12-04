@@ -1,16 +1,20 @@
 import 'package:mamyukk/core/constants/app_constants.dart';
 import 'package:mamyukk/core/theme/app_colors.dart';
 import 'package:mamyukk/core/theme/app_text_styles.dart';
+import 'package:mamyukk/core/theme/clay.dart';
 import 'package:mamyukk/core/ui.dart';
 import 'package:mamyukk/core/utils/navigation.dart';
 import 'package:mamyukk/models/food_category.dart';
 import 'package:mamyukk/providers/location_provider.dart';
+import 'package:mamyukk/providers/profile_provider.dart';
 import 'package:mamyukk/providers/warung_provider.dart';
+import 'package:mamyukk/screens/home/widgets/begadang_banner.dart';
 import 'package:mamyukk/screens/home/widgets/home_header.dart';
 import 'package:mamyukk/screens/home/widgets/home_sections.dart';
 import 'package:mamyukk/screens/home/widgets/tanggal_tua_banner.dart';
 import 'package:mamyukk/screens/main_shell_scope.dart';
 import 'package:mamyukk/widgets/app_loading.dart';
+import 'package:mamyukk/widgets/app_snackbar.dart';
 import 'package:mamyukk/widgets/category_chip.dart';
 import 'package:mamyukk/widgets/clay_card.dart';
 import 'package:mamyukk/widgets/pressable.dart';
@@ -134,6 +138,24 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () => AppNavigation.openBudgetMode(context),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                _Padded(
+                  child: BegadangBanner(
+                    onTap: () {
+                      final ProfileProvider profile =
+                          context.read<ProfileProvider>();
+                      if (profile.registerSecretDemoTap()) {
+                        showAppSnackBar(
+                          context,
+                          profile.begadangMode
+                              ? 'Simulasi Demo Dosen: Jam 22.00 (Mode Begadang Aktif)'
+                              : 'Simulasi Demo Dosen: Jam Siang (Mode Terang & Terkunci)',
+                          type: AppSnackType.info,
+                        );
+                      }
+                    },
+                  ),
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 _Padded(
                   child: NearbySection(
@@ -251,9 +273,10 @@ class _QuickAction extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(
+                decoration: Clay.decoration(
                   color: tint,
-                  borderRadius: BorderRadius.circular(AppRadius.xs + 2),
+                  radius: AppRadius.xs + 2,
+                  depth: ClayDepth.soft,
                 ),
                 child: Icon(icon, size: 18, color: AppColors.brown),
               ),

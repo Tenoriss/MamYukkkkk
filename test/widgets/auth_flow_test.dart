@@ -343,7 +343,33 @@ void main() {
       expect(find.text('Buat akun baru'), findsOneWidget);
     });
 
-    testWidgets('pengguna yang masuk melihat email & tombol Keluar', (
+    testWidgets(
+      'pengguna yang masuk hanya melihat profil akunnya (tanpa akun demo Foodies)',
+      (WidgetTester tester) async {
+        useTallViewport(tester);
+        final AuthProvider auth = AuthProvider();
+        await auth.initialize();
+        await auth.signUp(
+          name: 'Rani',
+          email: 'rani@mail.com',
+          password: 'password123',
+        );
+
+        await tester.pumpWidget(
+          buildTestApp(home: const ProfileScreen(), authProvider: auth),
+        );
+        await settle(tester);
+
+        expect(find.text('Rani'), findsOneWidget);
+        expect(find.text('rani@mail.com'), findsOneWidget);
+        expect(find.text('Foodies'), findsNothing);
+        expect(find.text('Kamu sedang bertamu'), findsNothing);
+        expect(find.text('Keluar'), findsOneWidget);
+        expect(find.text('Keluar dari mode tamu'), findsNothing);
+      },
+    );
+
+    testWidgets('pengguna yang masuk bisa mengubah nama profilnya', (
       WidgetTester tester,
     ) async {
       useTallViewport(tester);
@@ -360,10 +386,17 @@ void main() {
       );
       await settle(tester);
 
-      expect(find.text('Rani'), findsWidgets);
-      expect(find.text('rani@mail.com'), findsOneWidget);
-      expect(find.text('Keluar'), findsOneWidget);
-      expect(find.text('Keluar dari mode tamu'), findsNothing);
+      await tester.tap(find.text('Ubah'));
+      await settle(tester);
+      expect(find.text('Ubah nama'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Rani Putri');
+      await tester.tap(find.text('Simpan'));
+      await settle(tester);
+
+      expect(auth.displayName, 'Rani Putri');
+      expect(find.text('Rani Putri'), findsOneWidget);
+      expect(find.text('Foodies'), findsNothing);
     });
   });
 

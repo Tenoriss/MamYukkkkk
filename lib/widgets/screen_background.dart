@@ -16,32 +16,52 @@ class ScreenBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final List<Color> effectiveGradient = isDark
+        ? AppColors.nightGradient
+        : (gradientColors ?? AppColors.warmGradient);
+
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: gradientColors ?? AppColors.warmGradient,
+          colors: effectiveGradient,
         ),
       ),
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
           if (showDecorations) ...<Widget>[
-            const Positioned(
+            Positioned(
               top: -80,
               right: -60,
-              child: _Blob(size: 220, color: Color(0x59FFD8C2)),
+              child: _Blob(
+                size: 220,
+                color: isDark
+                    ? const Color(0x24FF784F)
+                    : const Color(0x59FFD8C2),
+              ),
             ),
-            const Positioned(
+            Positioned(
               bottom: 140,
               left: -70,
-              child: _Blob(size: 180, color: Color(0x40A9D9B3)),
+              child: _Blob(
+                size: 180,
+                color: isDark
+                    ? const Color(0x1FA9D9B3)
+                    : const Color(0x40A9D9B3),
+              ),
             ),
-            const Positioned(
+            Positioned(
               top: 210,
               left: -90,
-              child: _Blob(size: 150, color: Color(0x33FFE08A)),
+              child: _Blob(
+                size: 150,
+                color: isDark
+                    ? const Color(0x1FFFE08A)
+                    : const Color(0x33FFE08A),
+              ),
             ),
           ],
           child,

@@ -4,8 +4,11 @@ import 'package:mamyukk/core/utils/formatters.dart';
 import 'package:mamyukk/models/coordinate.dart';
 import 'package:mamyukk/models/food_category.dart';
 import 'package:mamyukk/models/warung.dart';
+import 'package:mamyukk/providers/profile_provider.dart';
 import 'package:mamyukk/providers/warung_provider.dart';
+import 'package:mamyukk/screens/begadang/begadang_screen.dart';
 import 'package:mamyukk/screens/budget/budget_screen.dart';
+import 'package:mamyukk/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/test_app.dart';
@@ -125,5 +128,33 @@ void main() {
     );
     expect(cheapCount, lessThanOrEqualTo(defaultCount));
     expect(generousCount, greaterThanOrEqualTo(defaultCount));
+  });
+
+  testWidgets('Mode Begadang menampilkan warung malam & mengaktifkan mode gelap', (
+    WidgetTester tester,
+  ) async {
+    usePhoneViewport(tester);
+    final WarungProvider warungProvider = await prepareProvider();
+    final ProfileProvider profileProvider = ProfileProvider(
+      storage: StorageService(),
+    );
+    await profileProvider.load();
+
+    await tester.pumpWidget(
+      buildTestApp(
+        home: const BegadangScreen(),
+        warungProvider: warungProvider,
+        profileProvider: profileProvider,
+      ),
+    );
+    await settleFlow(tester);
+
+    expect(find.text('Mode Begadang'), findsOneWidget);
+    expect(find.text('Paling pas buat begadang'), findsOneWidget);
+    expect(
+      find.textContaining('warung buka di jam begadang (21.00 – 04.00 pagi)'),
+      findsOneWidget,
+    );
+    expect(profileProvider.begadangMode, isTrue);
   });
 }
